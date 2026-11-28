@@ -1,0 +1,175 @@
+# Saudi World Cup 2034 — AI Data Quality Assistant
+
+**End-to-end batch data engineering platform with a grounded LLM assistant.**
+
+> **Independent educational and portfolio project.** Not affiliated with FIFA, the Saudi World Cup 2034 organizing committee, or any government body. All operational data is **synthetic** and clearly labeled as such.
+
+---
+
+## 1. Overview
+
+This platform ingests synthetic data from three simulated World Cup operational domains, processes it through a **Medallion Lakehouse** (Bronze → Silver → Gold), runs a **deterministic Data Quality Engine**, tracks issues, and exposes an **AI Data Quality Assistant** that explains findings and answers natural-language questions — without ever modifying data or generating SQL.
+
+| Domain | Example datasets |
+|---|---|
+| Match | `match`, `stadium` |
+| Stadium & Attendance | `attendance_ticket` |
+| Transportation | `transportation_trip` |
+
+**Core principle:** deterministic rules detect issues; the LLM only interprets the results.
+
+---
+
+## 2. Technology stack
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.12 |
+| Processing | PySpark 3.5.7 |
+| Storage | Delta Lake (`deltalake` locally, Unity Catalog on Databricks) |
+| Validation | Config-driven rules in Python/PySpark |
+| AI | OpenAI-compatible LLM API + read-only orchestration |
+| Reporting | Databricks notebook + SQL, plus local SQL preview |
+| Testing | pytest |
+
+Apache Kafka, ML models, Airflow, Docker, and CI/CD are intentionally out of scope for V1.
+
+---
+
+## 3. Repository structure
+
+```text
+config/              generation, dataset registry, DQ rules, scoring, LLM, Databricks
+data_generation/     deterministic synthetic generators + defect injection
+ingestion/           CSV/JSON → Bronze with run metadata and quarantine
+databricks/          PySpark Silver transformations
+data_quality/        rules, validation, metrics, issue management
+ai_assistant/        context retrieval, prompts, LLM provider, validator
+dashboards/          SQL queries + Databricks notebook + local preview
+scripts/             Databricks deployment script
+docs/                BRS, SRS, architecture, ERD, data dictionary, diagrams
+tests/               unit tests for every phase
+data/                synthetic CSVs and Bronze/Silver/Gold Delta tables
+```
+
+> Python packages use underscores (`data_generation`, `data_quality`, `ai_assistant`) so they import cleanly.
+
+---
+
+## 4. Quick start
+
+### 4.1 Install
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Java 17+ is required for PySpark. On Windows, `databricks/common.py` automatically repairs a stale `JAVA_HOME` and locates `winutils.exe` / `hadoop.dll`.
+
+### 4.2 Run the full pipeline
+
+```powershell
+python -m data_generation.generate_all
+python -m ingestion.ingest
+python -m databricks.silver.run_silver
+python -m data_quality.validation.run_validation
+```
+
+### 4.3 Run the tests
+
+```powershell
+python -m pytest tests -q
+```
+
+### 4.4 Preview the dashboard locally
+
+```powershell
+python -m dashboards.preview_dashboard
+```
+
+### 4.5 Use the AI assistant (fallback works without a key)
+
+```powershell
+python -m ai_assistant.assistant --ask "What are the critical data quality issues?"
+python -m ai_assistant.assistant --analyze "ISS-<finding-id>"
+
+# Enable the LLM:
+$env:LLM_API_KEY = "..."
+python -m ai_assistant.assistant --ask "Why does attendance exceed capacity?"
+```
+
+---
+
+## 5. Data quality engine
+
+- **25 deterministic rules** across Completeness, Uniqueness, Validity, Consistency, Referential Integrity, and Timeliness.
+- One `finding` per rule per run, with checked/failed counts and stored evidence.
+- New `FAIL` findings create `Open` issues with an audit record.
+- Issues move `Open → In Progress → Resolved`, and **resolution requires a passing verification run**.
+- Overall score uses documented weights, but **any open Critical issue caps the published score at 49** so an average cannot hide a failure.
+
+Current result on the seeded synthetic data:
+
+| Dataset | Health | Published score |
+|---|---|---|
+| match | CRITICAL | 49 |
+| attendance_ticket | CRITICAL | 49 |
+| transportation_trip | CRITICAL | 49 |
+| stadium | HEALTHY | 100 |
+
+---
+
+## 6. AI assistant safety
+
+- Receives only a structured context payload with finding IDs and metadata.
+- Routes questions to **Q1–Q8 allowlisted functions** using deterministic keyword matching — **no AI-generated SQL**.
+- Validates every response: rejects fabricated evidence IDs, unknown issue IDs, and resolution claims.
+- Cannot write to Bronze/Silver/Gold or resolve issues.
+- Without an API key it degrades to an evidence-only summary.
+
+---
+
+## 7. Databricks workspace
+
+The Gold tables and dashboard are deployed to a Databricks workspace via REST (Unity Catalog volume; public DBFS root is disabled in that workspace).
+
+```powershell
+python -m scripts.deploy_databricks
+```
+
+See `docs/architecture/DATABRICKS_DEPLOYMENT.md` for the workspace path, warehouse ID, and security notes. The PAT must be placed in `.databricks_token` (git-ignored).
+
+---
+
+## 8. Configuration and secrets
+
+| File | Purpose |
+|---|---|
+| `config/generation.yaml` | seed, row counts, defect injection |
+| `config/datasets.yaml` | dataset registry |
+| `config/dq_rules.yaml` | rule catalog, thresholds, allowed values |
+| `config/scoring.yaml` | dimension weights and critical score cap |
+| `config/llm.yaml` | provider/model settings (no key) |
+| `config/databricks.yaml` | workspace target (no secret) |
+
+Secrets come only from environment variables (`LLM_API_KEY`) or the git-ignored `.databricks_token`. **Never commit credentials.**
+
+---
+
+## 9. Documentation index
+
+- `docs/business-requirements/BRS.md` — business objectives, stakeholders, rules, boundaries.
+- `docs/system-requirements/SRS.md` — functional/non-functional requirements and contracts.
+- `docs/architecture/ARCHITECTURE.md` — architecture and decision log.
+- `docs/architecture/DATABRICKS_DEPLOYMENT.md` — workspace deployment.
+- `docs/data-dictionary/DATA_DICTIONARY.md` — field-level definitions.
+- `docs/data-dictionary/SOURCE_TO_TARGET.md` — mappings and reconciliation.
+- `docs/diagrams/ERD.md` — entity relationships.
+- `docs/diagrams/ARCHITECTURE_DIAGRAMS.md` — component and sequence diagrams.
+- `dashboards/README.md` — reporting layer.
+
+---
+
+## 10. Deferred by design
+
+Power BI `.pbix`, Kafka, ML/anomaly detection, Airflow, Docker, CI/CD, RAG over large documentation sets, and multi-user production auth. These require a defined requirement before introduction.

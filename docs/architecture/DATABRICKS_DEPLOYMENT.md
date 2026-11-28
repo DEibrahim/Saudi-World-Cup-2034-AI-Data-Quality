@@ -1,0 +1,70 @@
+# Databricks Deployment Guide
+## Saudi World Cup 2034 – AI Data Quality Assistant
+
+| Field | Value |
+|---|---|
+| Document ID | DEP-SWC2034-DQ-011 |
+| Version | 1.0 |
+| Status | Deployed and verified |
+| Workspace | `https://dbc-c46104c4-4222.cloud.databricks.com` |
+| Workspace path | `/Shared/SWC2034-DQ` |
+| SQL warehouse | `fc13a31d339edd97` (Serverless Starter Warehouse) |
+| Catalog / schema / volume | `workspace.swc2034_dq.gold` |
+
+> Security: the PAT is stored only in `.databricks_token` (git-ignored). It never appears in code, config, logs, or documentation.
+
+---
+
+## 1. Why REST API instead of the SDK
+
+The repository contains a local package named `databricks/` (the PySpark processing layer). Importing `databricks.sdk` resolves to that local package first, so the deployment script uses the **Databricks REST API directly** via `requests`. No source folder had to be renamed.
+
+## 2. Deployment target
+
+Public DBFS root is **disabled** in this workspace. The deployment therefore uses **Unity Catalog Volumes**:
+
+- Files are uploaded through the Files API to `Volumes/workspace/swc2034_dq/gold/...`.
+- Gold Delta folders are registered as **managed UC tables** via `CREATE OR REPLACE TABLE ... AS SELECT * FROM delta.\`/Volumes/...\``.
+- Declaring external tables inside managed volume storage is rejected by Unity Catalog, so managed tables are used instead.
+
+## 3. What gets deployed
+
+| Local artifact | Workspace destination |
+|---|---|
+| `dashboards/dq_dashboard_notebook.py` | `/Shared/SWC2034-DQ/dq_dashboard_notebook` (notebook, `gold_path` rewritten to the volume) |
+| `dashboards/dq_queries.sql` | `/Shared/SWC2034-DQ/dq_queries.sql` |
+| `data/gold/gold_dq_finding` | `workspace.swc2034_dq.gold_dq_finding` |
+| `data/gold/gold_dq_issue` | `workspace.swc2034_dq.gold_dq_issue` |
+| `data/gold/gold_dq_metric` | `workspace.swc2034_dq.gold_dq_metric` |
+| `data/gold/gold_dataset_health` | `workspace.swc2034_dq.gold_dataset_health` |
+| `data/gold/gold_dq_trend` | `workspace.swc2034_dq.gold_dq_trend` |
+| `data/gold/gold_dq_issue_summary` | `workspace.swc2034_dq.gold_dq_issue_summary` |
+
+## 4. How to redeploy
+
+1. Run the local pipeline so `data/gold` is current.
+2. Put a valid PAT in `.databricks_token` (git-ignored).
+3. Run:
+```powershell
+python -m scripts.deploy_databricks
+```
+4. The script prints `DEPLOYMENT_OK` and a verification query result.
+
+## 5. Config
+
+`config/databricks.yaml` holds only non-secret values (host, workspace path, warehouse ID, catalog/schema/volume). Override them there if the workspace changes.
+
+## 6. Verification result
+
+```
+attendance_ticket  CRITICAL  score=49
+match              CRITICAL  score=49
+transportation_trip CRITICAL  score=49
+stadium            HEALTHY   score=100
+```
+
+This matches the local Gold tables exactly, confirming the deployment is faithful.
+
+## 7. Dashboard usage
+
+Open `/Shared/SWC2034-DQ/dq_dashboard_notebook` in the workspace, attach the SQL warehouse, and run all cells. Each SQL cell can be converted into a visualization with Databricks widgets.

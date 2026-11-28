@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Secrets (NFR-06)
+.env
+*.env
+*.key
+.databricks_token
+.databricks.cfg
+secrets/
+
+# Generated data and pipeline outputs
+data/bronze/
+data/silver/
+data/gold/
+data/quarantine/
+data/metadata/
+data/synthetic/
+
+# Keep directory placeholders
+!data/.gitkeep
+!data/raw/.gitkeep
+!data/synthetic/.gitkeep
+!data/sample/.gitkeep

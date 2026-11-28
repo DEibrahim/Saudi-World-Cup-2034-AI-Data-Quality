@@ -1,0 +1,1 @@
+"""Transportation domain ingestion contract."""

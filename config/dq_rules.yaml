@@ -1,0 +1,221 @@
+# Deterministic data quality rule catalog.
+# `check` maps to an implementation in data-quality/rules/checks.py.
+rule_version: "1.0.0"
+
+event_window:
+  start: "2034-06-01"
+  end: "2034-07-15"
+sla_hours: 24
+
+allowed_values:
+  match_status: [SCHEDULED, LIVE, COMPLETED, POSTPONED, CANCELLED]
+  ticket_status: [VALID, USED, VOID, REJECTED, DUPLICATE_SCAN]
+  transport_status: [SCHEDULED, IN_TRANSIT, COMPLETED, DELAYED, CANCELLED]
+
+match_duration_min:
+  min: 80
+  max: 130
+
+rules:
+  - id: DQ-G01
+    dataset: stadium
+    dimension: completeness
+    severity: High
+    check: not_null
+    columns: [stadium_id, stadium_name, city, capacity]
+    description: Required stadium fields must not be null.
+
+  - id: DQ-G02
+    dataset: stadium
+    dimension: uniqueness
+    severity: High
+    check: unique
+    columns: [stadium_id]
+    description: Stadium identifier must be unique.
+
+  - id: DQ-G03
+    dataset: stadium
+    dimension: validity
+    severity: Medium
+    check: positive
+    columns: [capacity]
+    description: Stadium capacity must be positive.
+
+  - id: DQ-M01
+    dataset: match
+    dimension: completeness
+    severity: High
+    check: not_null
+    columns: [match_id, home_team_id, away_team_id]
+    description: Match identifier and team identifiers must be present.
+
+  - id: DQ-M02
+    dataset: match
+    dimension: uniqueness
+    severity: High
+    check: unique
+    columns: [match_id]
+    description: Match identifier must be unique.
+
+  - id: DQ-M03
+    dataset: match
+    dimension: consistency
+    severity: Medium
+    check: not_equal
+    columns: [home_team_id, away_team_id]
+    description: Home and away teams must differ.
+
+  - id: DQ-M04
+    dataset: match
+    dimension: validity
+    severity: High
+    check: date_window
+    columns: [match_date]
+    description: Match date must be valid and inside the event window.
+
+  - id: DQ-M05
+    dataset: match
+    dimension: integrity
+    severity: Critical
+    check: fk_exists
+    columns: [stadium_id]
+    params: {parent: stadium}
+    description: Match stadium reference must exist.
+
+  - id: DQ-M06
+    dataset: match
+    dimension: validity
+    severity: Medium
+    check: non_negative
+    columns: [home_team_score, away_team_score]
+    description: Goal counts must be non-negative.
+
+  - id: DQ-M07
+    dataset: match
+    dimension: validity
+    severity: Medium
+    check: allowed_values
+    columns: [match_status]
+    description: Match status must belong to the allowed set.
+
+  - id: DQ-M08
+    dataset: match
+    dimension: validity
+    severity: Low
+    check: value_range
+    columns: [match_duration_min]
+    description: Match duration must be inside the configured range.
+
+  - id: DQ-A01
+    dataset: attendance_ticket
+    dimension: completeness
+    severity: High
+    check: not_null
+    columns: [ticket_id, match_id, stadium_id]
+    description: Ticket and reference identifiers must be present.
+
+  - id: DQ-A02
+    dataset: attendance_ticket
+    dimension: uniqueness
+    severity: High
+    check: unique
+    columns: [ticket_id, entry_timestamp]
+    description: Ticket scan events must be unique.
+
+  - id: DQ-A03
+    dataset: attendance_ticket
+    dimension: consistency
+    severity: High
+    check: less_or_equal
+    columns: [reported_attendance_count, capacity]
+    description: Reported attendance must not exceed stadium capacity.
+
+  - id: DQ-A04
+    dataset: attendance_ticket
+    dimension: integrity
+    severity: Critical
+    check: fk_exists
+    columns: [match_id]
+    params: {parent: match}
+    description: Attendance match reference must exist.
+
+  - id: DQ-A05
+    dataset: attendance_ticket
+    dimension: validity
+    severity: Medium
+    check: valid_timestamp
+    columns: [entry_timestamp]
+    description: Entry timestamp must be valid and present.
+
+  - id: DQ-A06
+    dataset: attendance_ticket
+    dimension: validity
+    severity: Medium
+    check: allowed_values
+    columns: [ticket_status]
+    description: Ticket status must belong to the allowed set.
+
+  - id: DQ-T01
+    dataset: transportation_trip
+    dimension: completeness
+    severity: High
+    check: not_null
+    columns: [trip_id, vehicle_id, route_id]
+    description: Trip, vehicle and route identifiers must be present.
+
+  - id: DQ-T02
+    dataset: transportation_trip
+    dimension: uniqueness
+    severity: High
+    check: unique
+    columns: [trip_id]
+    description: Trip identifier must be unique.
+
+  - id: DQ-T03
+    dataset: transportation_trip
+    dimension: validity
+    severity: Medium
+    check: non_negative
+    columns: [passenger_count]
+    description: Passenger count must be non-negative.
+
+  - id: DQ-T04
+    dataset: transportation_trip
+    dimension: consistency
+    severity: High
+    check: ordered_timestamps
+    columns: [departure_ts, arrival_ts]
+    description: Arrival must not precede departure.
+
+  - id: DQ-T05
+    dataset: transportation_trip
+    dimension: integrity
+    severity: Critical
+    check: fk_exists
+    columns: [match_id]
+    params: {parent: match}
+    description: Trip match reference must exist.
+
+  - id: DQ-T06
+    dataset: transportation_trip
+    dimension: validity
+    severity: Medium
+    check: valid_timestamp
+    columns: [departure_ts, arrival_ts]
+    description: Trip timestamps must be valid and present.
+
+  - id: DQ-T07
+    dataset: transportation_trip
+    dimension: validity
+    severity: Medium
+    check: allowed_values
+    columns: [transport_status]
+    description: Transportation status must belong to the allowed set.
+
+  - id: DQ-G06
+    dataset: transportation_trip
+    dimension: timeliness
+    severity: Medium
+    check: freshness
+    columns: [source_as_of, platform_as_of]
+    description: Dataset must arrive within the configured SLA.

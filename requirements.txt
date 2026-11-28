@@ -1,0 +1,12 @@
+# Phase 3 - generation and Bronze ingestion
+PyYAML==6.0.4
+deltalake==1.7.0
+pyarrow==26.0.1
+pytest==9.1.1
+requests>=2.28
+
+# Phase 4 - distributed processing
+# Spark 3.5 + Delta 3.2 is pinned because its Hadoop 3.3 native DLLs match
+# the winutils binaries available on Windows. Spark 4.x bundles Hadoop 3.4.
+pyspark==3.5.7
+delta-spark==3.2.0

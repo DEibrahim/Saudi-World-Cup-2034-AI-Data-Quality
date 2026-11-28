@@ -1,0 +1,12 @@
+# Data quality scoring methodology (documented in SRS section 7).
+weights:
+  completeness: 0.20
+  uniqueness: 0.20
+  validity: 0.25
+  consistency: 0.15
+  integrity: 0.15
+  timeliness: 0.05
+
+# A dataset with any open Critical issue cannot publish a high score.
+critical_score_cap: 49
+degraded_max_score: 79

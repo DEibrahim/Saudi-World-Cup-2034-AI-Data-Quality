@@ -1,0 +1,56 @@
+# Deterministic synthetic data generation contract.
+# Every generated value is derived from `seed`, so re-running produces identical files.
+seed: 2034
+output_dir: data/synthetic
+
+# Fixed platform clock: makes timeliness checks deterministic and reproducible.
+platform_as_of: "2034-06-21T08:00:00Z"
+
+event_window:
+  start: "2034-06-01"
+  end: "2034-07-15"
+
+stadiums:
+  - stadium_id: ST-01
+    stadium_name: Riyadh Stadium
+    city: Riyadh
+    capacity: 60000
+  - stadium_id: ST-02
+    stadium_name: Jeddah Stadium
+    city: Jeddah
+    capacity: 45000
+  - stadium_id: ST-03
+    stadium_name: Dammam Stadium
+    city: Dammam
+    capacity: 35000
+  - stadium_id: ST-04
+    stadium_name: Abha Stadium
+    city: Abha
+    capacity: 25000
+
+row_counts:
+  match: 40
+  attendance_ticket: 500
+  transportation_trip: 150
+
+# source_as_of per dataset: used by DQ-G06 (timeliness) against platform_as_of.
+as_of:
+  stadium: "2034-06-21T07:00:00Z"
+  match: "2034-06-21T07:30:00Z"
+  attendance_ticket: "2034-06-21T07:45:00Z"
+  transportation_trip: "2034-06-21T07:50:00Z"
+
+# Controlled defect injection: each count maps to a rule in docs/data-dictionary/DATA_DICTIONARY.md.
+defects:
+  duplicate_match_ids: 2
+  invalid_match_dates: 1
+  missing_team_ids: 2
+  negative_scores: 2
+  orphan_stadium_refs: 1
+  over_capacity: 3
+  duplicate_scans: 4
+  orphan_match_refs_att: 2
+  negative_passengers: 3
+  reversed_trip_times: 3
+  orphan_match_refs_trip: 2
+  stale_records: 1

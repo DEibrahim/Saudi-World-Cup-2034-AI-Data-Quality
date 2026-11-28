@@ -1,0 +1,9 @@
+# Databricks deployment target. No secrets in this file.
+host: "https://dbc-c46104c4-4222.cloud.databricks.com"
+workspace_path: "/Shared/SWC2034-DQ"
+warehouse_id: "fc13a31d339edd97"
+
+# Unity Catalog target (public DBFS root is disabled in this workspace)
+catalog: "workspace"
+schema: "swc2034_dq"
+volume: "gold"

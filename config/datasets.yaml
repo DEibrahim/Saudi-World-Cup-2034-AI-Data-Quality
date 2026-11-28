@@ -1,0 +1,23 @@
+# Dataset registry for ingestion. Column contracts live in ingestion/<domain>/schema.py
+# so there is a single source of truth for expected columns.
+datasets:
+  stadium:
+    file: stadium.csv
+    format: csv
+    classification: SYNTHETIC
+    bronze_table: bronze_stadium
+  match:
+    file: match.csv
+    format: csv
+    classification: SYNTHETIC
+    bronze_table: bronze_match
+  attendance_ticket:
+    file: attendance_ticket.csv
+    format: csv
+    classification: SYNTHETIC
+    bronze_table: bronze_attendance_ticket
+  transportation_trip:
+    file: transportation_trip.csv
+    format: csv
+    classification: SYNTHETIC
+    bronze_table: bronze_transportation_trip

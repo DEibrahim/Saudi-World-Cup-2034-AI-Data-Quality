@@ -1,0 +1,13 @@
+# LLM provider configuration. Keys are NEVER stored here (NFR-06).
+# Override with environment variables: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL.
+provider: openai_compatible
+base_url: "https://api.openai.com/v1"
+model: "gpt-4o-mini"
+timeout_seconds: 30
+max_context_chars: 12000
+temperature: 0.1
+
+# The assistant is read-only. These are enforced in code, not only in prompts.
+allow_sql_execution: false
+allow_data_modification: false
+allow_resolution_claims: false
