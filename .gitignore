@@ -9,6 +9,7 @@ __pycache__/
 *.env
 *.key
 .databricks_token
+.github_token
 .databricks.cfg
 secrets/
 
