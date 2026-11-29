@@ -47,9 +47,37 @@ Neither duplicates transformation or DQ logic.
 
 Airflow 3 officially supports POSIX systems; on Windows use WSL2 (or Linux container). The DAG file itself imports and validates on Windows.
 
+### Windows prerequisite: WSL2 + Ubuntu
+
+Open **PowerShell as Administrator** once (the distro install requires elevation):
+
+```powershell
+wsl --install -d Ubuntu --web-download
+```
+
+Reboot if prompted, open Ubuntu from Start, and set a Linux username/password.
+
+### Inside Ubuntu
+
 ```bash
+sudo apt update
+sudo apt install -y python3-venv python3-pip
+
+cd /mnt/d/OpenCode/DataEngineerAi
+python3 -m venv .venv-airflow
+source .venv-airflow/bin/activate
+pip install -r requirements.txt
+
 export AIRFLOW_HOME=/tmp/airflow_swc2034
 airflow db migrate
+airflow standalone
+```
+
+Then open `http://localhost:8080`. The terminal prints the admin username/password and link.
+
+To test the DAG without the scheduler:
+
+```bash
 airflow dags test swc2034_pipeline 2026-11-29
 ```
 

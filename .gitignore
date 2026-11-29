@@ -17,6 +17,7 @@ secrets/
 airflow.db
 airflow.cfg
 logs/
+.venv-airflow/
 
 # Generated data and pipeline outputs
 data/raw/
