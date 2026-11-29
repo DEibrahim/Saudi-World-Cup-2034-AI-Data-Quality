@@ -3,24 +3,14 @@
 # MAGIC # Saudi World Cup 2034 - Data Quality Dashboard
 # MAGIC Independent educational portfolio project. All operational data is SYNTHETIC.
 # MAGIC
-# MAGIC Set `gold_path` below to the folder containing the Gold Delta tables
-# MAGIC (on Databricks this is usually a DBFS or Unity Catalog path).
+# MAGIC This notebook uses the registered Unity Catalog tables under
+# MAGIC `workspace.swc2034_dq`, so it runs on a SQL warehouse without a cluster.
 
 # COMMAND ----------
 
-gold_path = "/Workspace/Shared/Saudi-World-Cup-2034-AI-Data-Quality/data/gold"
-
-tables = [
-    "gold_dataset_health",
-    "gold_dq_metric",
-    "gold_dq_issue",
-    "gold_dq_finding",
-    "gold_dq_trend",
-    "gold_dq_issue_summary",
-]
-for name in tables:
-    (spark.read.format("delta").load(f"{gold_path}/{name}")
-     .createOrReplaceTempView(name))
+# MAGIC %sql
+# MAGIC USE CATALOG workspace;
+# MAGIC USE SCHEMA swc2034_dq;
 
 # COMMAND ----------
 
