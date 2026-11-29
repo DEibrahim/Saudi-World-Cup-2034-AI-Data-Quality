@@ -6,6 +6,8 @@ from pyspark.sql import DataFrame, functions as F
 from pyspark.sql.column import Column
 from pyspark.sql.window import Window
 
+MERGE_KEY = "merge_key"
+
 ISO_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'"
 
 
@@ -53,6 +55,15 @@ def apply_quality_flags(
         .otherwise(F.lit(None).cast("string")),
     )
     return flagged.drop("_dup_rank")
+
+
+def add_merge_key(df: DataFrame) -> DataFrame:
+    """Build a stable key that distinguishes identical duplicate source rows."""
+    window = Window.partitionBy("record_hash").orderBy("source_file", "record_hash")
+    return df.withColumn(
+        MERGE_KEY,
+        F.concat(F.col("record_hash"), F.lit("-"), F.row_number().over(window).cast("string")),
+    )
 
 
 def flag_summary(df: DataFrame) -> dict[str, int]:

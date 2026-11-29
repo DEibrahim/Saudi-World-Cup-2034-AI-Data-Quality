@@ -234,8 +234,10 @@ def main() -> None:
 
     print("    Creating/updating the AI/BI dashboard object")
     from scripts.create_dashboard import main as create_dashboard
+    from scripts.create_job import main as create_job
 
     create_dashboard()
+    create_job()
     print("DEPLOYMENT_OK")
 
 

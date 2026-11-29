@@ -96,3 +96,23 @@ python -m scripts.create_dashboard
 | `04_assistant` | `ai_assistant.assistant.ask` / `analyze_issue` (read-only) |
 
 These notebooks contain no duplicated business logic. GitHub/local files remain the single source of truth; the CLI and the notebooks are two entry points to the same modules.
+
+## 9. Pipeline Job
+
+A **serverless Databricks Job** chains the notebooks in order:
+
+| Task | Depends on |
+|---|---|
+| `ingest` | — |
+| `silver` | `ingest` |
+| `validate` | `silver` |
+| `assistant` | `validate` |
+
+| Field | Value |
+|---|---|
+| Job name | `SWC2034 DQ Pipeline` |
+| Job ID | `758533224138817` |
+| Compute | Serverless (workspace does not allow classic job clusters) |
+| Recreate / update | `python -m scripts.create_job` |
+
+The job definition is generated from `scripts/create_job.py` in the repo; no cluster settings are stored in the workspace. Run it manually from **Jobs & Pipelines** (no schedule is enabled by default).

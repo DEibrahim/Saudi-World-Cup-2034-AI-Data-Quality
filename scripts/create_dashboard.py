@@ -191,6 +191,18 @@ def build_serialized() -> str:
     return json.dumps(payload, separators=(",", ":"))
 
 
+def load_serialized() -> str:
+    """Read the versioned dashboard definition when available.
+
+    `dashboards/swc2034_dq.lvdash.json` is the source of truth. The inline
+    builder is kept only as a fallback to regenerate that file.
+    """
+    source = ROOT / "dashboards" / "swc2034_dq.lvdash.json"
+    if source.exists():
+        return json.dumps(json.loads(source.read_text(encoding="utf-8")), separators=(",", ":"))
+    return build_serialized()
+
+
 def main() -> None:
     config = yaml.safe_load((ROOT / "config" / "databricks.yaml").read_text(encoding="utf-8"))
     token = (ROOT / ".databricks_token").read_text(encoding="utf-8").strip()
@@ -211,7 +223,7 @@ def main() -> None:
         "display_name": display_name,
         "warehouse_id": warehouse_id,
         "parent_path": parent_path,
-        "serialized_dashboard": build_serialized(),
+        "serialized_dashboard": load_serialized(),
     }
 
     if match:

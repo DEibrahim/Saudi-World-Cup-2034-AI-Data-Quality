@@ -91,6 +91,20 @@ def test_silver_types_are_standardized(pipeline) -> None:
     assert attendance["entry_timestamp"] == "timestamp"
 
 
+def test_silver_merge_is_idempotent(pipeline) -> None:
+    base, _, spark = pipeline
+    datasets = ("stadium", "match", "attendance_ticket", "transportation_trip")
+    before = {
+        name: read_delta(spark, base / "silver" / f"silver_{name}").count() for name in datasets
+    }
+    for transform in TRANSFORMS.values():
+        transform(spark, base / "bronze", base / "silver")
+    after = {
+        name: read_delta(spark, base / "silver" / f"silver_{name}").count() for name in datasets
+    }
+    assert after == before
+
+
 def test_logical_defects_stay_ok_for_dq_engine(pipeline) -> None:
     base, _, spark = pipeline
     trips = read_delta(spark, base / "silver" / "silver_transportation_trip")

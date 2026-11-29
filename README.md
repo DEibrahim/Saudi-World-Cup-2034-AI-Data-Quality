@@ -150,7 +150,9 @@ python -m scripts.deploy_databricks
 
 The workspace notebooks under `/Shared/SWC2034-DQ/notebooks` (`00_setup` → `04_assistant`) import the **same Python modules** used locally. They are entry points only — no business logic is duplicated, and GitHub remains the source of truth.
 
-An AI/BI **Dashboard object** named `SWC2034 Data Quality Dashboard` is also created and published under `/Shared/SWC2034-DQ`, so it appears in the workspace **Dashboards** tab (6 widgets, running on the SQL warehouse).
+An AI/BI **Dashboard object** named `SWC2034 Data Quality Dashboard` is also created and published under `/Shared/SWC2034-DQ`, so it appears in the workspace **Dashboards** tab (6 widgets, running on the SQL warehouse). Its source is `dashboards/swc2034_dq.lvdash.json`.
+
+A serverless **Databricks Job** `SWC2034 DQ Pipeline` chains `01_ingest → 02_silver → 03_validate → 04_assistant` and appears under **Jobs & Pipelines**.
 
 See `docs/architecture/DATABRICKS_DEPLOYMENT.md` for the workspace path, warehouse ID, and security notes. The PAT must be placed in `.databricks_token` (git-ignored).
 

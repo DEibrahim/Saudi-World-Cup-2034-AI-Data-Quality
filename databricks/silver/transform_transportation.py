@@ -6,8 +6,14 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F
 
-from databricks.common import read_delta, write_delta
-from databricks.silver.common import apply_quality_flags, clean_id, flag_summary, iso_timestamp
+from databricks.common import merge_delta, read_delta
+from databricks.silver.common import (
+    add_merge_key,
+    apply_quality_flags,
+    clean_id,
+    flag_summary,
+    iso_timestamp,
+)
 
 FINAL_COLUMNS = (
     "trip_id",
@@ -28,6 +34,7 @@ FINAL_COLUMNS = (
     "platform_as_of",
     "source_as_of",
     "record_hash",
+    "merge_key",
     "silver_version",
     "quality_flag",
     "reject_reason",
@@ -63,6 +70,11 @@ def transform_transportation(
         | F.col("passenger_count").isNull()
     )
     df = apply_quality_flags(df, invalid_condition=invalid, duplicate_keys=["trip_id"])
-    df = df.select(*FINAL_COLUMNS)
-    write_delta(df, Path(silver_dir) / "silver_transportation_trip")
+    df = add_merge_key(df).select(*FINAL_COLUMNS)
+    merge_delta(
+        spark,
+        df,
+        Path(silver_dir) / "silver_transportation_trip",
+        key_columns=["merge_key"],
+    )
     return flag_summary(df)

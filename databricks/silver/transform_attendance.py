@@ -6,8 +6,14 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F
 
-from databricks.common import read_delta, write_delta
-from databricks.silver.common import apply_quality_flags, clean_id, flag_summary, iso_timestamp
+from databricks.common import merge_delta, read_delta
+from databricks.silver.common import (
+    add_merge_key,
+    apply_quality_flags,
+    clean_id,
+    flag_summary,
+    iso_timestamp,
+)
 
 FINAL_COLUMNS = (
     "ticket_id",
@@ -24,6 +30,7 @@ FINAL_COLUMNS = (
     "platform_as_of",
     "source_as_of",
     "record_hash",
+    "merge_key",
     "silver_version",
     "quality_flag",
     "reject_reason",
@@ -56,6 +63,11 @@ def transform_attendance(
         invalid_condition=invalid,
         duplicate_keys=["ticket_id", "entry_timestamp"],
     )
-    df = df.select(*FINAL_COLUMNS)
-    write_delta(df, Path(silver_dir) / "silver_attendance_ticket")
+    df = add_merge_key(df).select(*FINAL_COLUMNS)
+    merge_delta(
+        spark,
+        df,
+        Path(silver_dir) / "silver_attendance_ticket",
+        key_columns=["merge_key"],
+    )
     return flag_summary(df)

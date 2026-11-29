@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from delta import configure_spark_with_delta_pip
+from delta.tables import DeltaTable as SparkDeltaTable
 from pyspark.sql import DataFrame, SparkSession
 
 
@@ -97,3 +98,30 @@ def read_delta(spark: SparkSession, path: str | Path) -> DataFrame:
 
 def write_delta(df: DataFrame, path: str | Path, *, mode: str = "overwrite") -> None:
     df.write.format("delta").mode(mode).save(str(path))
+
+
+def merge_delta(
+    spark: SparkSession,
+    df: DataFrame,
+    path: str | Path,
+    *,
+    key_columns: list[str],
+) -> None:
+    """Idempotent upsert into a Delta table.
+
+    The first run creates the table; later runs update matching keys and insert
+    new ones. A deterministic `merge_key` keeps duplicate scan events distinct.
+    """
+    target_path = str(path)
+    if not SparkDeltaTable.isDeltaTable(spark, target_path):
+        df.write.format("delta").mode("overwrite").save(target_path)
+        return
+    target = SparkDeltaTable.forPath(spark, target_path)
+    condition = " AND ".join(f"target.{column} = source.{column}" for column in key_columns)
+    (
+        target.alias("target")
+        .merge(df.alias("source"), condition)
+        .whenMatchedUpdateAll()
+        .whenNotMatchedInsertAll()
+        .execute()
+    )

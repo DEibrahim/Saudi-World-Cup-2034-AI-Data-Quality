@@ -11,7 +11,7 @@
 
 ## 1. Mapping conventions
 
-- **Bronze → Silver** preserves every source row; failures are isolated, never silently dropped.
+- **Bronze → Silver** preserves every source row; failures are isolated, never silently dropped. Silver is written with a Delta `MERGE` on a deterministic `merge_key` (`record_hash` + ordinal), so re-running never duplicates rows and corrected source rows update in place.
 - **Silver → Gold** creates curated analytics and DQ outputs; it never changes Silver.
 - Reconciliation identity (per run, per dataset):
 

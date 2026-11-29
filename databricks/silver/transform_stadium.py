@@ -6,8 +6,8 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F
 
-from databricks.common import read_delta, write_delta
-from databricks.silver.common import apply_quality_flags, clean_id, flag_summary
+from databricks.common import merge_delta, read_delta
+from databricks.silver.common import add_merge_key, apply_quality_flags, clean_id, flag_summary
 
 FINAL_COLUMNS = (
     "stadium_id",
@@ -22,6 +22,7 @@ FINAL_COLUMNS = (
     "platform_as_of",
     "source_as_of",
     "record_hash",
+    "merge_key",
     "silver_version",
     "quality_flag",
     "reject_reason",
@@ -45,6 +46,6 @@ def transform_stadium(spark: SparkSession, bronze_dir: str | Path, silver_dir: s
         | (F.col("capacity") <= 0)
     )
     df = apply_quality_flags(df, invalid_condition=invalid, duplicate_keys=["stadium_id"])
-    df = df.select(*FINAL_COLUMNS)
-    write_delta(df, Path(silver_dir) / "silver_stadium")
+    df = add_merge_key(df).select(*FINAL_COLUMNS)
+    merge_delta(spark, df, Path(silver_dir) / "silver_stadium", key_columns=["merge_key"])
     return flag_summary(df)
