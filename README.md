@@ -96,7 +96,18 @@ python -m ai_assistant.assistant --analyze "ISS-<finding-id>"
 # Enable the LLM:
 $env:LLM_API_KEY = "..."
 python -m ai_assistant.assistant --ask "Why does attendance exceed capacity?"
+
+# Live LLM smoke test (fails if the assistant falls back):
+python -m scripts.smoke_llm
 ```
+
+The live test `tests/unit/test_llm_live.py` is skipped unless `LLM_API_KEY` is set, so CI stays deterministic.
+
+---
+
+## 4b. CI
+
+`.github/workflows/tests.yml` runs `python -m pytest tests -q` on every push and pull request (Python 3.12 + Java 17). No secrets are needed in CI.
 
 ---
 
@@ -131,11 +142,13 @@ Current result on the seeded synthetic data:
 
 ## 7. Databricks workspace
 
-The Gold tables and dashboard are deployed to a Databricks workspace via REST (Unity Catalog volume; public DBFS root is disabled in that workspace).
+The Gold tables, dashboard, repository source files, and pipeline notebooks are deployed to a Databricks workspace via REST (Unity Catalog volume; public DBFS root is disabled in that workspace).
 
 ```powershell
 python -m scripts.deploy_databricks
 ```
+
+The workspace notebooks under `/Shared/SWC2034-DQ/notebooks` (`00_setup` → `04_assistant`) import the **same Python modules** used locally. They are entry points only — no business logic is duplicated, and GitHub remains the source of truth.
 
 See `docs/architecture/DATABRICKS_DEPLOYMENT.md` for the workspace path, warehouse ID, and security notes. The PAT must be placed in `.databricks_token` (git-ignored).
 

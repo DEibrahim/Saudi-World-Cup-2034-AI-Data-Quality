@@ -33,6 +33,9 @@ Public DBFS root is **disabled** in this workspace. The deployment therefore use
 |---|---|
 | `dashboards/dq_dashboard_notebook.py` | `/Shared/SWC2034-DQ/dq_dashboard_notebook` (notebook, `gold_path` rewritten to the volume) |
 | `dashboards/dq_queries.sql` | `/Shared/SWC2034-DQ/dq_queries.sql` |
+| Python/YAML/Markdown sources (87 files) | `/Shared/SWC2034-DQ/repo/...` |
+| `data/synthetic/*.csv`, `manifest.json` | `/Shared/SWC2034-DQ/data/synthetic/...` |
+| `notebooks/*.py` | `/Shared/SWC2034-DQ/notebooks/00_setup` … `04_assistant` |
 | `data/gold/gold_dq_finding` | `workspace.swc2034_dq.gold_dq_finding` |
 | `data/gold/gold_dq_issue` | `workspace.swc2034_dq.gold_dq_issue` |
 | `data/gold/gold_dq_metric` | `workspace.swc2034_dq.gold_dq_metric` |
@@ -68,3 +71,15 @@ This matches the local Gold tables exactly, confirming the deployment is faithfu
 ## 7. Dashboard usage
 
 Open `/Shared/SWC2034-DQ/dq_dashboard_notebook` in the workspace, attach the SQL warehouse, and run all cells. Each SQL cell can be converted into a visualization with Databricks widgets.
+
+## 8. Pipeline notebooks (entry points only)
+
+| Notebook | Calls |
+|---|---|
+| `00_setup` | Adds `/Shared/SWC2034-DQ/repo` to `sys.path` |
+| `01_ingest` | `ingestion.ingest_dataset` on workspace synthetic files |
+| `02_silver` | `databricks.silver.run_silver.TRANSFORMS` with the workspace Spark session |
+| `03_validate` | `data_quality.validation.run_validation` with workspace paths |
+| `04_assistant` | `ai_assistant.assistant.ask` / `analyze_issue` (read-only) |
+
+These notebooks contain no duplicated business logic. GitHub/local files remain the single source of truth; the CLI and the notebooks are two entry points to the same modules.

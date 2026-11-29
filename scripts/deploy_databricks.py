@@ -60,6 +60,13 @@ class DatabricksClient:
         }
         self.request("POST", "/api/2.0/workspace/import", json=payload)
 
+    def import_text(self, path: str, content: str, language: str = "PYTHON") -> None:
+        """Import a text file, creating its workspace parent folders first."""
+        parent = str(Path(path).parent).replace("\\", "/")
+        if parent not in ("/", "."):
+            self.mkdirs(parent)
+        self.import_source(path, content, language=language)
+
     def ensure_schema(self, catalog: str, schema: str) -> None:
         response = self.raw(
             "POST",
@@ -150,25 +157,50 @@ def main() -> None:
     gold_location = f"/{volume_root}"
     qualified = f"{catalog}.{schema}"
 
-    print(f"[1/5] Workspace folder: {workspace_path}")
+    print(f"[1/6] Workspace folder: {workspace_path}")
     client.mkdirs(workspace_path)
 
-    print("[2/5] Notebook and SQL queries")
+    print("[2/6] Dashboard notebook and SQL queries")
     notebook = (ROOT / "dashboards" / "dq_dashboard_notebook.py").read_text(encoding="utf-8")
     notebook = re.sub(r'gold_path = ".*?"', f'gold_path = "{gold_location}"', notebook, count=1)
-    client.import_source(f"{workspace_path}/dq_dashboard_notebook", notebook)
-    client.import_source(
+    client.import_text(f"{workspace_path}/dq_dashboard_notebook", notebook)
+    client.import_text(
         f"{workspace_path}/dq_queries.sql",
         (ROOT / "dashboards" / "dq_queries.sql").read_text(encoding="utf-8"),
         language="SQL",
     )
 
-    print(f"[3/5] Unity Catalog {qualified}.{volume}")
+    print("[3/6] Repository source files")
+    text_suffixes = {".py", ".yaml", ".yml", ".md", ".sql", ".txt"}
+    repo_files = 0
+    for file in ROOT.rglob("*"):
+        if not file.is_file() or file.suffix.lower() not in text_suffixes:
+            continue
+        relative = file.relative_to(ROOT).as_posix()
+        if relative.startswith((".git/", "data/", "docs/export/")):
+            continue
+        client.import_text(f"{workspace_path}/repo/{relative}", file.read_text(encoding="utf-8"))
+        repo_files += 1
+    print(f"    uploaded {repo_files} source files")
+
+    print("[4/6] Synthetic inputs and pipeline notebooks")
+    synthetic = ROOT / "data" / "synthetic"
+    if synthetic.exists():
+        for file in synthetic.glob("*"):
+            if file.is_file():
+                client.import_text(
+                    f"{workspace_path}/data/synthetic/{file.name}",
+                    file.read_text(encoding="utf-8"),
+                )
+    for file in sorted((ROOT / "notebooks").glob("*.py")):
+        client.import_text(f"{workspace_path}/notebooks/{file.stem}", file.read_text(encoding="utf-8"))
+    print("    uploaded synthetic CSVs, manifest.json and notebooks")
+
+    print(f"[5/6] Unity Catalog {qualified}.{volume}")
     client.ensure_schema(catalog, schema)
     client.ensure_volume(catalog, schema, volume)
-    storage_location = client.volume_storage_location(catalog, schema, volume)
 
-    print("[4/5] Uploading Gold Delta files")
+    print("[6/6] Uploading Gold Delta files")
     uploaded: list[str] = []
     for table in TABLES:
         local = ROOT / "data" / "gold" / table
@@ -182,7 +214,7 @@ def main() -> None:
         uploaded.append(table)
     print(f"    uploaded: {', '.join(uploaded)}")
 
-    print(f"[5/5] SQL warehouse + managed UC tables ({warehouse_id})")
+    print(f"    SQL warehouse + managed UC tables ({warehouse_id})")
     client.ensure_warehouse(warehouse_id)
     for table in uploaded:
         # Managed UC tables loaded from the uploaded Delta folders. Declaring an
