@@ -341,6 +341,7 @@ Kafka, ML/anomaly models, Airflow, Docker, CI/CD, RAG over large doc sets, multi
 | AD-10 | Databricks notebook + SQL as the reporting artifact | Matches the declared stack and stays in the repo as code | No rendered dashboard locally without Databricks |
 | AD-11 | REST API + Unity Catalog Volume deployment | Public DBFS root is disabled; the local `databricks/` package shadows the official SDK. REST avoids both problems | Uses raw HTTP instead of SDK convenience helpers |
 | AD-12 | Add real public historical matches alongside synthetic operations | Demonstrates real-source ingestion and provenance without pretending 2034 operational data exists | Adds a fifth dataset with its own DQ rules |
+| AD-13 | Airflow DAG as a second scheduler | Closes the orchestration gap without Docker or streaming; calls the same modules as the CLI | Airflow 3 runs on POSIX/WSL2, not native Windows |
 
 ---
 

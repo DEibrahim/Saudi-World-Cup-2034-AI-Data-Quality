@@ -115,6 +115,10 @@ Verified live configuration: Google Gemini free tier through the OpenAI-compatib
 
 `.github/workflows/tests.yml` runs `python -m pytest tests -q` on every push and pull request (Python 3.12 + Java 17). No secrets are needed in CI.
 
+## 4c. Orchestration
+
+`orchestration/dags/swc2034_pipeline.py` is an Airflow DAG chaining `ingest → silver → validate → assistant` with retries. It calls the same modules as the local CLI — no duplicated logic. See `docs/architecture/ORCHESTRATION.md`.
+
 ---
 
 ## 5. Data quality engine

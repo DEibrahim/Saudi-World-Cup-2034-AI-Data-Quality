@@ -13,6 +13,11 @@ __pycache__/
 .databricks.cfg
 secrets/
 
+# Airflow local runtime
+airflow.db
+airflow.cfg
+logs/
+
 # Generated data and pipeline outputs
 data/raw/
 data/bronze/
