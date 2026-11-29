@@ -36,7 +36,8 @@ TASK: Analyze the data quality issue below and return JSON with exactly these ke
 - potential_root_causes (list of strings, clearly hypothetical)
 - potential_impact (list of strings)
 - recommended_actions (list of strings)
-- evidence_refs (list of finding IDs taken from the context)
+- evidence_refs (list of finding IDs taken from the context, each copied EXACTLY
+  as `finding:<finding_id>` from the context's evidence_refs field)
 - uncertainty_note
 
 STRUCTURED CONTEXT:
@@ -51,7 +52,7 @@ TASK: Answer the engineer's question using only the structured context.
 Return JSON with exactly these keys:
 - answer (a clear technical explanation)
 - confirmed_findings (list of strings grounded in the context)
-- evidence_refs (list of IDs taken from the context)
+- evidence_refs (list of IDs taken from the context, copied EXACTLY as shown)
 - uncertainty_note
 
 QUESTION: {question}

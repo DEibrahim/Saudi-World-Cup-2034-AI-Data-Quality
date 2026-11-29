@@ -31,7 +31,16 @@ def _valid_refs(refs: Any, context: dict[str, Any]) -> list[str]:
     allowed = set(context.get("evidence_refs", []))
     if not isinstance(refs, list):
         return []
-    return [ref for ref in refs if isinstance(ref, str) and ref in allowed]
+    cleaned: list[str] = []
+    for ref in refs:
+        if not isinstance(ref, str):
+            continue
+        if ref in allowed:
+            cleaned.append(ref)
+        elif f"finding:{ref}" in allowed:
+            # Some models drop the `finding:` prefix; still grounded.
+            cleaned.append(f"finding:{ref}")
+    return cleaned
 
 
 def _contains_forbidden_claim(payload: dict[str, Any]) -> bool:

@@ -1,9 +1,9 @@
 # LLM provider configuration. Keys are NEVER stored here (NFR-06).
 # Override with environment variables: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL.
 provider: openai_compatible
-base_url: "https://api.openai.com/v1"
-model: "gpt-4o-mini"
-timeout_seconds: 30
+base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+model: "gemini-3.1-flash-lite"
+timeout_seconds: 90
 max_context_chars: 12000
 temperature: 0.1
 

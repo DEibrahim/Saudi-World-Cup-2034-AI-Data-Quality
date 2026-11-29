@@ -105,7 +105,9 @@ python -m ai_assistant.assistant --ask "Why does attendance exceed capacity?"
 python -m scripts.smoke_llm
 ```
 
-The live test `tests/unit/test_llm_live.py` is skipped unless `LLM_API_KEY` is set, so CI stays deterministic. The key is read from a git-ignored `.env`. If the provider returns `insufficient_quota` (HTTP 429), the assistant safely falls back to evidence-only mode instead of inventing an answer.
+The live test `tests/unit/test_llm_live.py` is skipped unless `LLM_API_KEY` is set, so CI stays deterministic. The key is read from a git-ignored `.env`.
+
+Verified live configuration: Google Gemini free tier through the OpenAI-compatible endpoint (`gemini-3.1-flash-lite`). Run `python -m scripts.smoke_llm` — a successful run prints `LLM_SMOKE_OK`. If the provider is unavailable or returns an error, the assistant safely falls back to evidence-only mode instead of inventing an answer.
 
 ---
 
