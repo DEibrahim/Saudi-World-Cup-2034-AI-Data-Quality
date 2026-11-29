@@ -27,6 +27,7 @@ TABLES = (
     "gold_dq_finding",
     "gold_dq_trend",
     "gold_dq_issue_summary",
+    "gold_match_history_analytics",
 )
 
 
