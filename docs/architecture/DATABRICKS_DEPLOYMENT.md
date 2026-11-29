@@ -72,6 +72,19 @@ This matches the local Gold tables exactly, confirming the deployment is faithfu
 
 Open `/Shared/SWC2034-DQ/dq_dashboard_notebook` in the workspace, attach the SQL warehouse, and run all cells. Each SQL cell can be converted into a visualization with Databricks widgets.
 
+An **AI/BI Dashboard object** is also created and published:
+
+- Name: `SWC2034 Data Quality Dashboard`
+- Path: `/Shared/SWC2034-DQ/SWC2034 Data Quality Dashboard.lvdash.json`
+- ID: `01f1ebc1c83316a8a47b2dd4351ecf87`
+- Warehouse: `fc13a31d339edd97`
+- 6 datasets / widgets: overall status, issues by severity, issues by dataset, quality trend (line chart), violations and rates, failed rules.
+
+It appears under the workspace **Dashboards** tab. Recreate or update it with:
+```powershell
+python -m scripts.create_dashboard
+```
+
 ## 8. Pipeline notebooks (entry points only)
 
 | Notebook | Calls |

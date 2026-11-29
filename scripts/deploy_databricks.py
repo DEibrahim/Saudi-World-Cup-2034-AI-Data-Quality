@@ -231,6 +231,11 @@ def main() -> None:
     )
     for row in result_rows(result):
         print("   ", row)
+
+    print("    Creating/updating the AI/BI dashboard object")
+    from scripts.create_dashboard import main as create_dashboard
+
+    create_dashboard()
     print("DEPLOYMENT_OK")
 
 
