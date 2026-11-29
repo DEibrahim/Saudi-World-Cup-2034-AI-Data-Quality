@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -54,9 +56,22 @@ class OpenAICompatibleProvider(LLMProvider):
             },
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
-            body = json.loads(response.read().decode("utf-8"))
-        return body["choices"][0]["message"]["content"]
+        last_error: Exception | None = None
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                    body = json.loads(response.read().decode("utf-8"))
+                return body["choices"][0]["message"]["content"]
+            except (urllib.error.HTTPError, TimeoutError, OSError) as exc:
+                retryable = isinstance(exc, TimeoutError) or (
+                    isinstance(exc, urllib.error.HTTPError) and exc.code in {429, 500, 503}
+                )
+                if not retryable:
+                    raise
+                last_error = exc
+                if attempt < 2:
+                    time.sleep(2 * (attempt + 1))
+        raise RuntimeError(f"LLM unavailable after 3 attempts: {last_error}")
 
 
 class UnavailableProvider(LLMProvider):

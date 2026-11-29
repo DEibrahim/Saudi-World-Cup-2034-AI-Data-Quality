@@ -52,11 +52,12 @@ def main() -> None:
         "update_frequency": "annually at source; on demand here",
         "downloaded_at": downloaded_at,
     }
-    (TARGET / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    manifest_text = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+    (TARGET / "manifest.json").write_text(manifest_text, encoding="utf-8")
 
     SAMPLE.parent.mkdir(parents=True, exist_ok=True)
+    # Committed copy so CI can verify provenance without Kaggle credentials.
+    (SAMPLE.parent / "match_history_manifest.json").write_text(manifest_text, encoding="utf-8")
     with SAMPLE.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
         writer.writeheader()

@@ -37,7 +37,7 @@ def read_gold(base: Path, table: str) -> list[dict]:
 
 def test_history_manifest_is_public_historical() -> None:
     manifest = json.loads(
-        (ROOT / "data" / "raw" / "public_historical" / "manifest.json").read_text(encoding="utf-8")
+        (ROOT / "data" / "sample" / "match_history_manifest.json").read_text(encoding="utf-8")
     )
     assert manifest["classification"] == "PUBLIC_HISTORICAL"
     assert manifest["license"] == "CC BY-SA 4.0"
