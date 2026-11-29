@@ -57,23 +57,32 @@ wsl --install -d Ubuntu --web-download
 
 Reboot if prompted, open Ubuntu from Start, and set a Linux username/password.
 
-### Inside Ubuntu
+### Inside Ubuntu (verified setup)
+
+Ubuntu ships Python 3.14, which PySpark 3.5 does not support. Use `uv` to fetch Python 3.12:
 
 ```bash
 sudo apt update
-sudo apt install -y python3-venv python3-pip
+sudo apt install -y openjdk-17-jre-headless
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
 
 cd /mnt/d/OpenCode/DataEngineerAi
-python3 -m venv .venv-airflow
-source .venv-airflow/bin/activate
-pip install -r requirements.txt
+uv python install 3.12
+uv venv --python 3.12 .venv-airflow312
+source .venv-airflow312/bin/activate
+uv pip install -r requirements.txt
 
 export AIRFLOW_HOME=/tmp/airflow_swc2034
+export AIRFLOW__CORE__DAGS_FOLDER=/mnt/d/OpenCode/DataEngineerAi/orchestration/dags
+export SPARK_LOCAL_IP=127.0.0.1
 airflow db migrate
 airflow standalone
 ```
 
-Then open `http://localhost:8080`. The terminal prints the admin username/password and link.
+Then open `http://localhost:8080`. The terminal prints the admin username/password.
+
+Verified result: `airflow dags test swc2034_pipeline 2026-11-29` runs all four tasks successfully in ~156s. A harmless SQLAlchemy `MissingGreenlet` message may appear at interpreter shutdown; the DagRun still reports `success`.
 
 To test the DAG without the scheduler:
 

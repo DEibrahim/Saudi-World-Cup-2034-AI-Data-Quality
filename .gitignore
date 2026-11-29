@@ -18,6 +18,7 @@ airflow.db
 airflow.cfg
 logs/
 .venv-airflow/
+.venv-airflow312/
 
 # Generated data and pipeline outputs
 data/raw/
