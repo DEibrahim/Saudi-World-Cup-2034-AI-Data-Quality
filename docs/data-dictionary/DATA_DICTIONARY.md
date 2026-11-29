@@ -28,6 +28,7 @@
 |---|---|---|---|---|---|---|---|
 | `stadium` | Bronze/Silver | one stadium | Synthetic generator | CSV/JSON | Per generation run | Stadium Operations | SYNTHETIC |
 | `match` | Bronze/Silver | one match | Synthetic generator | CSV/JSON | Per generation run | Match Operations | SYNTHETIC |
+| `match_history` | Bronze/Silver/Gold | one historical match | Kaggle `sarveshchhetri/fifa-world-cup-dataset-19902022` | CSV | Annual at source, on-demand here | Public dataset author | PUBLIC_HISTORICAL (CC BY-SA 4.0) |
 | `attendance_ticket` | Bronze/Silver | one ticket scan | Synthetic generator | CSV/JSON | Per generation run | Stadium Operations | SYNTHETIC |
 | `transportation_trip` | Bronze/Silver | one trip | Synthetic generator | CSV/JSON | Per generation run | Transportation Operations | SYNTHETIC |
 | `dq_finding` | Gold | one rule × run × dataset | DQ Engine | Delta | Each validation run | Data Steward | DERIVED |
@@ -63,6 +64,24 @@
 | `match_duration_min` | int | NN, in valid range | Match duration in minutes | BR-M-07 |
 
 **Enum `match_status`:** `SCHEDULED`, `LIVE`, `COMPLETED`, `POSTPONED`, `CANCELLED`.
+
+## 4b. Core entity: `match_history` (PUBLIC_HISTORICAL)
+
+| Column | Type | Constraints | Description | Rule |
+|---|---|---|---|---|
+| `match_id` | string | PK, NN | Surrogate `H-<source match_id>` | DQ-H01/H02 |
+| `match_year` | int | NN, 1990–2022 | Tournament year from source | DQ-H03 |
+| `stage` | string | NN | Tournament stage | — |
+| `home_team_id` / `away_team_id` | string | NN | Deterministic hash of team name | DQ-H01/H05 |
+| `home_team_name` / `away_team_name` | string | NN | Original team names | — |
+| `stadium_id` | string | — | Deterministic hash of `venue` | — |
+| `venue` | string | — | Venue text as published | — |
+| `home_goals` / `away_goals` | int | NN, ≥ 0 | Full-time goals | DQ-H04 |
+| `total_goals` | int | — | Source-provided total | — |
+| `result` | string | — | Source result category | — |
+| `match_status` | string | NN | Derived `COMPLETED` (all records are final) | DQ-H06 |
+
+Exact match dates, kickoff times, and durations are **not present** in the source and are intentionally null — they are never invented.
 
 ## 5. Core entity: `attendance_ticket`
 

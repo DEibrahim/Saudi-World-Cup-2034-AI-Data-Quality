@@ -63,6 +63,16 @@
         "              AND status = 'FAIL'\n",
         "            ORDER BY failed_count DESC\n"
       ]
+    },
+    {
+      "name": "history_matches",
+      "displayName": "Historical matches (real public data)",
+      "queryLines": [
+        "SELECT match_id, match_year, stage, home_team_name, away_team_name, home_goals, away_goals, result\n",
+        "            FROM workspace.swc2034_dq.gold_match_history_analytics\n",
+        "            ORDER BY match_year DESC, match_id DESC\n",
+        "            LIMIT 50\n"
+      ]
     }
   ],
   "pages": [
@@ -510,6 +520,56 @@
             "y": 21,
             "width": 12,
             "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "history_matches",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "history_matches",
+                  "fields": [
+                    { "name": "match_id", "expression": "`match_id`" },
+                    { "name": "match_year", "expression": "`match_year`" },
+                    { "name": "stage", "expression": "`stage`" },
+                    { "name": "home_team_name", "expression": "`home_team_name`" },
+                    { "name": "away_team_name", "expression": "`away_team_name`" },
+                    { "name": "home_goals", "expression": "`home_goals`" },
+                    { "name": "away_goals", "expression": "`away_goals`" },
+                    { "name": "result", "expression": "`result`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  { "fieldName": "match_id", "displayName": "Match Id" },
+                  { "fieldName": "match_year", "displayName": "Year" },
+                  { "fieldName": "stage", "displayName": "Stage" },
+                  { "fieldName": "home_team_name", "displayName": "Home Team" },
+                  { "fieldName": "away_team_name", "displayName": "Away Team" },
+                  { "fieldName": "home_goals", "displayName": "Home Goals" },
+                  { "fieldName": "away_goals", "displayName": "Away Goals" },
+                  { "fieldName": "result", "displayName": "Result" }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Real historical matches (1990-2022, CC BY-SA 4.0)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 27,
+            "width": 12,
+            "height": 7
           }
         }
       ],

@@ -6,18 +6,28 @@ datasets:
     format: csv
     classification: SYNTHETIC
     bronze_table: bronze_stadium
+    manifest: data/synthetic/manifest.json
   match:
     file: match.csv
     format: csv
     classification: SYNTHETIC
     bronze_table: bronze_match
+    manifest: data/synthetic/manifest.json
   attendance_ticket:
     file: attendance_ticket.csv
     format: csv
     classification: SYNTHETIC
     bronze_table: bronze_attendance_ticket
+    manifest: data/synthetic/manifest.json
   transportation_trip:
     file: transportation_trip.csv
     format: csv
     classification: SYNTHETIC
     bronze_table: bronze_transportation_trip
+    manifest: data/synthetic/manifest.json
+  match_history:
+    file: matches.csv
+    format: csv
+    classification: PUBLIC_HISTORICAL
+    bronze_table: bronze_match_history
+    manifest: data/raw/public_historical/manifest.json

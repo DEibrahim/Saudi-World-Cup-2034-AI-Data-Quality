@@ -122,9 +122,8 @@ def ingest_dataset(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Ingest synthetic datasets into Bronze")
+    parser = argparse.ArgumentParser(description="Ingest registered datasets into Bronze")
     parser.add_argument("--config", default="config/datasets.yaml")
-    parser.add_argument("--manifest", default="data/synthetic/manifest.json")
     parser.add_argument("--bronze-dir", default="data/bronze")
     parser.add_argument("--metadata", default="data/metadata/ingestion_runs.jsonl")
     parser.add_argument("--quarantine-dir", default="data/quarantine")
@@ -132,21 +131,28 @@ def main() -> None:
     args = parser.parse_args()
 
     registry = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))["datasets"]
-    manifest = yaml.safe_load(Path(args.manifest).read_text(encoding="utf-8"))
     selected = args.datasets.split(",") if args.datasets else list(registry)
 
     for dataset in selected:
         spec = registry[dataset]
-        source = Path(args.manifest).parent / manifest["datasets"][dataset]["file"]
+        manifest_path = Path(spec["manifest"])
+        payload = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+        if dataset in payload.get("datasets", {}):
+            info = payload["datasets"][dataset]
+            platform_as_of = payload.get("platform_as_of", info.get("platform_as_of"))
+        else:
+            info = payload
+            platform_as_of = info.get("platform_as_of")
+        source = manifest_path.parent / info["file"]
         result = ingest_dataset(
             dataset,
             spec,
             source,
-            manifest["datasets"][dataset],
+            info,
             bronze_dir=Path(args.bronze_dir),
             metadata_path=Path(args.metadata),
             quarantine_dir=Path(args.quarantine_dir),
-            platform_as_of=manifest["platform_as_of"],
+            platform_as_of=platform_as_of,
         )
         print(
             f"[{result['status']}] {dataset}: {result['row_count']} rows, "

@@ -10,6 +10,7 @@ import argparse
 
 from databricks.common import build_spark
 from databricks.silver.transform_attendance import transform_attendance
+from databricks.silver.transform_history import transform_match_history
 from databricks.silver.transform_match import transform_match
 from databricks.silver.transform_stadium import transform_stadium
 from databricks.silver.transform_transportation import transform_transportation
@@ -19,6 +20,7 @@ TRANSFORMS = {
     "match": transform_match,
     "attendance_ticket": transform_attendance,
     "transportation_trip": transform_transportation,
+    "match_history": transform_match_history,
 }
 
 

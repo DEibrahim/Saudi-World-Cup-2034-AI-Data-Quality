@@ -15,6 +15,9 @@ This platform ingests synthetic data from three simulated World Cup operational 
 | Match | `match`, `stadium` |
 | Stadium & Attendance | `attendance_ticket` |
 | Transportation | `transportation_trip` |
+| Public historical (real) | `match_history` — 335 FIFA World Cup matches 1990–2022 from Kaggle, `PUBLIC_HISTORICAL`, CC BY-SA 4.0 |
+
+See `docs/DATA_SOURCES.md` for attribution. Operational 2034 data remains synthetic because no real records exist for a future event.
 
 **Core principle:** deterministic rules detect issues; the LLM only interprets the results.
 
@@ -70,6 +73,7 @@ Java 17+ is required for PySpark. On Windows, `databricks/common.py` automatical
 
 ```powershell
 python -m data_generation.generate_all
+python -m scripts.download_history        # optional: real historical matches (needs Kaggle token)
 python -m ingestion.ingest
 python -m databricks.silver.run_silver
 python -m data_quality.validation.run_validation

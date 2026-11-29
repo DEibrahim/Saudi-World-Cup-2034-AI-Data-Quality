@@ -187,16 +187,17 @@ def main() -> None:
     client.ensure_git_folder(config["repo_url"], config["git_folder_path"])
     print(f"    {config['git_folder_path']}")
 
-    print("[4/6] Synthetic inputs")
-    synthetic = ROOT / "data" / "synthetic"
-    if synthetic.exists():
-        for file in synthetic.glob("*"):
+    print("[4/6] Synthetic and public historical inputs")
+    for local_dir, remote_dir in (
+        (ROOT / "data" / "synthetic", f"{workspace_path}/data/synthetic"),
+        (ROOT / "data" / "raw" / "public_historical", f"{workspace_path}/data/public_historical"),
+    ):
+        if not local_dir.exists():
+            continue
+        for file in local_dir.glob("*"):
             if file.is_file():
-                client.import_text(
-                    f"{workspace_path}/data/synthetic/{file.name}",
-                    file.read_text(encoding="utf-8"),
-                )
-    print("    uploaded synthetic CSVs and manifest.json")
+                client.import_text(f"{remote_dir}/{file.name}", file.read_text(encoding="utf-8"))
+    print("    uploaded synthetic CSVs, Kaggle CSV and manifests")
 
     print(f"[5/6] Unity Catalog {qualified}.{volume}")
     client.ensure_schema(catalog, schema)

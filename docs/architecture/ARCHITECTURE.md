@@ -340,6 +340,7 @@ Kafka, ML/anomaly models, Airflow, Docker, CI/CD, RAG over large doc sets, multi
 | AD-09 | Deterministic keyword routing for Q1–Q8 | No LLM-generated SQL; every answer is traceable to stored finding IDs | Less flexible phrasing than free-form intent classification |
 | AD-10 | Databricks notebook + SQL as the reporting artifact | Matches the declared stack and stays in the repo as code | No rendered dashboard locally without Databricks |
 | AD-11 | REST API + Unity Catalog Volume deployment | Public DBFS root is disabled; the local `databricks/` package shadows the official SDK. REST avoids both problems | Uses raw HTTP instead of SDK convenience helpers |
+| AD-12 | Add real public historical matches alongside synthetic operations | Demonstrates real-source ingestion and provenance without pretending 2034 operational data exists | Adds a fifth dataset with its own DQ rules |
 
 ---
 

@@ -2,19 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
-import yaml
 
+from conftest import ingest_all, prepare_sources
 from databricks.common import build_spark, read_delta
 from databricks.silver.run_silver import TRANSFORMS
-from data_generation.generate_all import generate_all
-from ingestion.ingest import ingest_dataset
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "config" / "generation.yaml"
-REGISTRY = yaml.safe_load((ROOT / "config" / "datasets.yaml").read_text(encoding="utf-8"))["datasets"]
 
 
 @pytest.fixture(scope="module")
@@ -27,19 +24,9 @@ def spark():
 @pytest.fixture(scope="module")
 def pipeline(spark, tmp_path_factory):
     base = tmp_path_factory.mktemp("silver_pipeline")
-    generated = base / "generated"
-    manifest = generate_all(CONFIG, generated)
-    for dataset, spec in REGISTRY.items():
-        ingest_dataset(
-            dataset,
-            spec,
-            generated / f"{dataset}.csv",
-            manifest["datasets"][dataset],
-            bronze_dir=base / "bronze",
-            metadata_path=base / "metadata" / "ingestion_runs.jsonl",
-            quarantine_dir=base / "quarantine",
-            platform_as_of=manifest["platform_as_of"],
-        )
+    prepare_sources(base)
+    ingest_all(base)
+    manifest = json.loads((base / "generated" / "manifest.json").read_text(encoding="utf-8"))
     for dataset, transform in TRANSFORMS.items():
         transform(spark, base / "bronze", base / "silver")
     return base, manifest, spark
@@ -52,7 +39,10 @@ def flag_counts(spark, path: Path) -> dict[str, int]:
 
 def test_row_reconciliation(pipeline) -> None:
     base, manifest, spark = pipeline
-    for dataset, spec in REGISTRY.items():
+    import yaml
+
+    registry = yaml.safe_load((ROOT / "config" / "datasets.yaml").read_text(encoding="utf-8"))["datasets"]
+    for dataset, spec in registry.items():
         bronze_count = read_delta(spark, base / "bronze" / spec["bronze_table"]).count()
         silver = read_delta(spark, base / "silver" / f"silver_{dataset}")
         silver_count = silver.count()
@@ -93,7 +83,7 @@ def test_silver_types_are_standardized(pipeline) -> None:
 
 def test_silver_merge_is_idempotent(pipeline) -> None:
     base, _, spark = pipeline
-    datasets = ("stadium", "match", "attendance_ticket", "transportation_trip")
+    datasets = ("stadium", "match", "attendance_ticket", "transportation_trip", "match_history")
     before = {
         name: read_delta(spark, base / "silver" / f"silver_{name}").count() for name in datasets
     }

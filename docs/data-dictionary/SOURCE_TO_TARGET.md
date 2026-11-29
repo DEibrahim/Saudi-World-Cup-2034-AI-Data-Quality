@@ -98,6 +98,24 @@ Duplicate scans are detected on `ticket_id` + `entry_timestamp` and isolated as 
 
 ---
 
+## 6b. Bronze → Silver: `match_history` (PUBLIC_HISTORICAL)
+
+| Silver column | Bronze source | Transformation |
+|---|---|---|
+| `match_id` | `match_id` | prefix `H-` to avoid collisions with synthetic IDs |
+| `match_year` | `year` | cast int |
+| `stage` | `stage` | trim |
+| `home_team_id` / `away_team_id` | `home_team` / `away_team` | deterministic SHA-256 surrogate `T-xxxxxxxx` |
+| `home_team_name` / `away_team_name` | `home_team` / `away_team` | trim, preserved verbatim |
+| `stadium_id` | `venue` | deterministic SHA-256 surrogate `S-xxxxxxxx` |
+| `venue` | `venue` | trim |
+| `home_goals` / `away_goals` | same | cast int |
+| `total_goals` | `total_goals` | cast int |
+| `result` | `result` | trim |
+| `match_status` | derived | `COMPLETED` for all historical results |
+
+No match date/time/duration is fabricated. The dataset keeps its published granularity (tournament year).
+
 ## 7. Silver → Gold: analytics tables
 
 | Gold table | Source | Derivation |
@@ -105,6 +123,7 @@ Duplicate scans are detected on `ticket_id` + `entry_timestamp` and isolated as 
 | `gold_match_analytics` | `silver_match`, `silver_stadium` | Join stadium, derive result/duration flags, enrich with `run_id` |
 | `gold_attendance_analytics` | `silver_attendance_ticket`, `silver_stadium`, `silver_match` | Verified attendance = count of unique valid scans; capacity utilization %; duplicate scan count |
 | `gold_transportation_analytics` | `silver_transportation_trip`, `silver_match` | Trips per match, total passengers, delay flag, FK validity |
+| `gold_match_history_analytics` | `silver_match_history` | Curated real historical matches (`quality_flag = OK`) |
 
 Only rows with `quality_flag = OK` feed analytics; isolated/rejected rows are excluded and counted in DQ metrics.
 

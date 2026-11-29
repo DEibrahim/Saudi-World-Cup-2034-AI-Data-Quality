@@ -12,33 +12,19 @@ from deltalake import DeltaTable
 
 from ai_assistant.assistant import analyze_issue, ask
 from ai_assistant.llm.provider import LLMProvider, UnavailableProvider
-from data_generation.generate_all import generate_all
+from conftest import ingest_all, prepare_sources
 from data_quality.validation.run_validation import run_validation
 from databricks.common import build_spark
 from databricks.silver.run_silver import TRANSFORMS
-from ingestion.ingest import ingest_dataset
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "config" / "generation.yaml"
-REGISTRY = yaml.safe_load((ROOT / "config" / "datasets.yaml").read_text(encoding="utf-8"))["datasets"]
 
 
 @pytest.fixture(scope="module")
 def pipeline(tmp_path_factory):
     base = tmp_path_factory.mktemp("assistant_pipeline")
-    generated = base / "generated"
-    manifest = generate_all(CONFIG, generated)
-    for dataset, spec in REGISTRY.items():
-        ingest_dataset(
-            dataset,
-            spec,
-            generated / f"{dataset}.csv",
-            manifest["datasets"][dataset],
-            bronze_dir=base / "bronze",
-            metadata_path=base / "metadata" / "ingestion_runs.jsonl",
-            quarantine_dir=base / "quarantine",
-            platform_as_of=manifest["platform_as_of"],
-        )
+    prepare_sources(base)
+    ingest_all(base)
     spark = build_spark("swc2034-assistant-tests")
     try:
         for transform in TRANSFORMS.values():

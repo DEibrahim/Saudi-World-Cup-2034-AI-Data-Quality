@@ -15,6 +15,9 @@ allowed_values:
 match_duration_min:
   min: 80
   max: 130
+match_year:
+  min: 1990
+  max: 2022
 
 rules:
   - id: DQ-G01
@@ -219,3 +222,52 @@ rules:
     check: freshness
     columns: [source_as_of, platform_as_of]
     description: Dataset must arrive within the configured SLA.
+
+  # Public historical data from Kaggle (1990-2022), classified PUBLIC_HISTORICAL.
+  - id: DQ-H01
+    dataset: match_history
+    dimension: completeness
+    severity: High
+    check: not_null
+    columns: [match_id, home_team_id, away_team_id]
+    description: Historical match and team identifiers must be present.
+
+  - id: DQ-H02
+    dataset: match_history
+    dimension: uniqueness
+    severity: High
+    check: unique
+    columns: [match_id]
+    description: Historical match identifier must be unique.
+
+  - id: DQ-H03
+    dataset: match_history
+    dimension: validity
+    severity: Medium
+    check: value_range
+    columns: [match_year]
+    description: Historical match year must be within the published dataset range.
+
+  - id: DQ-H04
+    dataset: match_history
+    dimension: validity
+    severity: Medium
+    check: non_negative
+    columns: [home_goals, away_goals]
+    description: Historical goal counts must be non-negative.
+
+  - id: DQ-H05
+    dataset: match_history
+    dimension: consistency
+    severity: Medium
+    check: not_equal
+    columns: [home_team_id, away_team_id]
+    description: A team must not play against itself.
+
+  - id: DQ-H06
+    dataset: match_history
+    dimension: validity
+    severity: Low
+    check: allowed_values
+    columns: [match_status]
+    description: Historical matches are completed.

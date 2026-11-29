@@ -18,6 +18,7 @@ from deltalake import DeltaTable, write_deltalake
 from types import SimpleNamespace
 
 from ingestion.attendance import schema as attendance_schema
+from ingestion.history import schema as history_schema
 from ingestion.match import schema as match_schema
 from ingestion.transportation import schema as transportation_schema
 
@@ -34,6 +35,7 @@ SCHEMAS = {
     "attendance_ticket": attendance_schema,
     "transportation_trip": transportation_schema,
     "stadium": STADIUM_SCHEMA,
+    "match_history": history_schema,
 }
 
 METADATA_COLUMNS = (

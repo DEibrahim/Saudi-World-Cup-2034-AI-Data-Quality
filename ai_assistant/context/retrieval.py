@@ -65,6 +65,24 @@ def get_dataset_metadata(
                     "health_status": health.get(name, {}).get("health_status", "UNKNOWN"),
                 }
             )
+
+    history_manifest = (
+        Path(synthetic_dir).parent / "raw" / "public_historical" / "manifest.json"
+    )
+    if history_manifest.exists():
+        details = json.loads(history_manifest.read_text(encoding="utf-8"))
+        datasets.append(
+            {
+                "name": details["dataset"],
+                "classification": details["classification"],
+                "row_count": details["row_count"],
+                "source_as_of": details["source_as_of"],
+                "source": details["source"],
+                "license": details["license"],
+                "attribution": details["attribution"],
+                "health_status": health.get(details["dataset"], {}).get("health_status", "UNKNOWN"),
+            }
+        )
     return datasets
 
 
@@ -164,6 +182,7 @@ def q7_downstream_impact(gold_dir: str | Path) -> dict[str, Any]:
         "attendance_ticket": ["gold_attendance_analytics"],
         "transportation_trip": ["gold_transportation_analytics"],
         "stadium": ["gold_match_analytics", "gold_attendance_analytics"],
+        "match_history": ["gold_match_history_analytics"],
     }
     health = get_health(gold_dir)
     data = [

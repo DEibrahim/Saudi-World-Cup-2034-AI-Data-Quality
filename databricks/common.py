@@ -117,6 +117,15 @@ def merge_delta(
         df.write.format("delta").mode("overwrite").save(target_path)
         return
     target = SparkDeltaTable.forPath(spark, target_path)
+    target_columns = {field.name for field in target.toDF().schema.fields}
+    missing = [field for field in df.schema.fields if field.name not in target_columns]
+    if missing:
+        escaped_path = Path(target_path).resolve().as_posix()
+        additions = ", ".join(
+            f"`{field.name}` {field.dataType.simpleString()}" for field in missing
+        )
+        spark.sql(f"ALTER TABLE delta.`{escaped_path}` ADD COLUMNS ({additions})")
+        target = SparkDeltaTable.forPath(spark, target_path)
     condition = " AND ".join(f"target.{column} = source.{column}" for column in key_columns)
     (
         target.alias("target")

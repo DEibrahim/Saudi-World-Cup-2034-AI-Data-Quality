@@ -9,33 +9,21 @@ import pytest
 import yaml
 from deltalake import DeltaTable
 
-from data_generation.generate_all import generate_all
+from conftest import ingest_all, prepare_sources
 from data_quality.validation.run_validation import run_validation
 from databricks.common import build_spark
 from databricks.silver.run_silver import TRANSFORMS
-from ingestion.ingest import ingest_dataset
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config" / "generation.yaml"
-REGISTRY = yaml.safe_load((ROOT / "config" / "datasets.yaml").read_text(encoding="utf-8"))["datasets"]
 
 
 @pytest.fixture(scope="module")
 def pipeline(tmp_path_factory):
     base = tmp_path_factory.mktemp("dq_pipeline")
-    generated = base / "generated"
-    manifest = generate_all(CONFIG, generated)
-    for dataset, spec in REGISTRY.items():
-        ingest_dataset(
-            dataset,
-            spec,
-            generated / f"{dataset}.csv",
-            manifest["datasets"][dataset],
-            bronze_dir=base / "bronze",
-            metadata_path=base / "metadata" / "ingestion_runs.jsonl",
-            quarantine_dir=base / "quarantine",
-            platform_as_of=manifest["platform_as_of"],
-        )
+    prepare_sources(base)
+    ingest_all(base)
+    manifest = json.loads((base / "generated" / "manifest.json").read_text(encoding="utf-8"))
     spark = build_spark("swc2034-dq-tests")
     try:
         for transform in TRANSFORMS.values():
@@ -52,11 +40,11 @@ def read_gold(base: Path, table: str) -> list[dict]:
 
 def test_validation_summary(pipeline) -> None:
     _, _, summary = pipeline
-    assert summary["rules_executed"] == 25
+    assert summary["rules_executed"] == 31
     assert summary["failed_findings"] == 12
     assert summary["critical_findings"] == 3
     assert summary["issues_created"] == 12
-    assert summary["datasets_scored"] == 4
+    assert summary["datasets_scored"] == 5
 
 
 def test_expected_rules_detected_injected_defects(pipeline) -> None:

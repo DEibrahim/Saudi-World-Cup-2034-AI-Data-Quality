@@ -21,9 +21,9 @@ from data_quality.metrics.monitoring import build_reporting_tables
 from data_quality.metrics.scoring import compute_metrics
 from data_quality.rules import checks
 from data_quality.rules.catalog import RuleCatalog, RuleSpec, load_rules
-from databricks.common import build_spark, read_delta
+from databricks.common import build_spark, read_delta, write_delta
 
-DATASETS = ("stadium", "match", "attendance_ticket", "transportation_trip")
+DATASETS = ("stadium", "match", "attendance_ticket", "transportation_trip", "match_history")
 
 
 def new_run_id() -> str:
@@ -148,6 +148,23 @@ def run_validation(
     metrics, health = compute_metrics(findings, open_issues, catalog.scoring, run_id)
     append_rows(spark, metrics, Path(gold_dir) / "gold_dq_metric")
     append_rows(spark, health, Path(gold_dir) / "gold_dataset_health")
+
+    # Curated analytics for the real historical matches, readable from UC too.
+    history = read_delta(spark, Path(silver_dir) / "silver_match_history")
+    history_ok = history.filter(F.col("quality_flag") == "OK").select(
+        "match_id",
+        "match_year",
+        "stage",
+        "home_team_name",
+        "away_team_name",
+        "home_goals",
+        "away_goals",
+        "result",
+        "venue",
+        "run_id",
+    )
+    write_delta(history_ok, Path(gold_dir) / "gold_match_history_analytics")
+
     reporting = build_reporting_tables(gold_dir)
 
     return {

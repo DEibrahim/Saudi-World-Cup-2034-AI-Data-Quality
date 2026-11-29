@@ -8,37 +8,22 @@ import pytest
 import yaml
 from deltalake import DeltaTable
 
+from conftest import ingest_all, prepare_sources
 from data_generation.generate_all import generate_all
 from data_quality.issue_management.issue_manager import transition_issue
 from data_quality.validation.run_validation import run_validation
 from databricks.common import build_spark
 from databricks.silver.run_silver import TRANSFORMS
-from ingestion.ingest import ingest_dataset
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config" / "generation.yaml"
-REGISTRY = yaml.safe_load((ROOT / "config" / "datasets.yaml").read_text(encoding="utf-8"))["datasets"]
-
-
-def load_all(base: Path, generated: Path, bronze: str, silver: str) -> None:
-    manifest = generate_all(CONFIG, generated)
-    for dataset, spec in REGISTRY.items():
-        ingest_dataset(
-            dataset,
-            spec,
-            generated / f"{dataset}.csv",
-            manifest["datasets"][dataset],
-            bronze_dir=base / bronze,
-            metadata_path=base / f"{bronze}_runs.jsonl",
-            quarantine_dir=base / f"{bronze}_quarantine",
-            platform_as_of=manifest["platform_as_of"],
-        )
 
 
 @pytest.fixture(scope="module")
 def pipeline(tmp_path_factory):
     base = tmp_path_factory.mktemp("issue_lifecycle")
-    load_all(base, base / "generated", "bronze", "silver")
+    prepare_sources(base)
+    ingest_all(base, "bronze")
 
     # A clean run provides PASS findings for verification.
     clean_config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
@@ -46,18 +31,8 @@ def pipeline(tmp_path_factory):
     clean_config_path = base / "clean_generation.yaml"
     clean_config_path.write_text(yaml.safe_dump(clean_config), encoding="utf-8")
 
-    manifest_clean = generate_all(clean_config_path, base / "clean_generated")
-    for dataset, spec in REGISTRY.items():
-        ingest_dataset(
-            dataset,
-            spec,
-            base / "clean_generated" / f"{dataset}.csv",
-            manifest_clean["datasets"][dataset],
-            bronze_dir=base / "clean_bronze",
-            metadata_path=base / "clean_runs.jsonl",
-            quarantine_dir=base / "clean_quarantine",
-            platform_as_of=manifest_clean["platform_as_of"],
-        )
+    generate_all(clean_config_path, base / "clean_generated")
+    ingest_all(base, "clean_bronze", generated_dir="clean_generated")
 
     spark = build_spark("swc2034-lifecycle-tests")
     try:
