@@ -1,6 +1,8 @@
 # Databricks Deployment Guide
 ## Saudi World Cup 2034 – AI Data Quality Assistant
 
+> **Current model (after migration):** the workspace uses a **Databricks Git Folder** that mirrors this GitHub repo at `/Shared/SWC2034-DQ-git`, and a **Databricks Asset Bundle** (`databricks.yml`) that owns the Job and Dashboard. Earlier REST-created copies were removed.
+
 | Field | Value |
 |---|---|
 | Document ID | DEP-SWC2034-DQ-011 |
@@ -115,4 +117,26 @@ A **serverless Databricks Job** chains the notebooks in order:
 | Compute | Serverless (workspace does not allow classic job clusters) |
 | Recreate / update | `python -m scripts.create_job` |
 
-The job definition is generated from `scripts/create_job.py` in the repo; no cluster settings are stored in the workspace. Run it manually from **Jobs & Pipelines** (no schedule is enabled by default).
+The job is now owned by the **Asset Bundle** `databricks.yml`, not by `scripts/create_job.py`. The old REST-created job/dashboard were deleted before the bundle deploy.
+
+## 10. Git Folder + Asset Bundle (current)
+
+| Item | Value |
+|---|---|
+| Git folder | `/Shared/SWC2034-DQ-git` (mirrors the public GitHub repo, branch `main`) |
+| Bundle | `swc2034_dq`, target `dev` |
+| Bundle path | `/Workspace/Users/1ibshasan@gmail.com/.bundle/swc2034_dq/dev` |
+| Job (dev) | `873003815142421` — `[dev 1ibshasan] SWC2034 DQ Pipeline` |
+| Dashboard (dev) | `01f1ebe200e31979be7f33e42fd1d706` — published |
+
+Commands:
+
+```powershell
+$env:DATABRICKS_HOST = "https://dbc-c46104c4-4222.cloud.databricks.com"
+$env:DATABRICKS_TOKEN = (Get-Content .databricks_token).Trim()
+databricks bundle validate
+databricks bundle deploy
+databricks bundle run swc2034_pipeline
+```
+
+GitHub remains the source of truth; the Git folder reflects it and the bundle deploys the workspace resources. No tokens are stored in either file.

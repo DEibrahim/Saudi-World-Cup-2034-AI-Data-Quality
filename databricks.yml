@@ -1,0 +1,47 @@
+# Databricks Asset Bundle for the Saudi World Cup 2034 DQ platform.
+# GitHub is the source of truth; this bundle deploys the Job and Dashboard.
+
+bundle:
+  name: swc2034_dq
+
+resources:
+  jobs:
+    swc2034_pipeline:
+      name: "SWC2034 DQ Pipeline"
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: ingest
+          notebook_task:
+            notebook_path: notebooks/01_ingest.py
+        - task_key: silver
+          depends_on:
+            - task_key: ingest
+          notebook_task:
+            notebook_path: notebooks/02_silver.py
+        - task_key: validate
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: notebooks/03_validate.py
+        - task_key: assistant
+          depends_on:
+            - task_key: validate
+          notebook_task:
+            notebook_path: notebooks/04_assistant.py
+
+  dashboards:
+    swc2034_dq_dashboard:
+      display_name: "SWC2034 Data Quality Dashboard"
+      file_path: dashboards/swc2034_dq.lvdash.json
+      warehouse_id: "fc13a31d339edd97"
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: "https://dbc-c46104c4-4222.cloud.databricks.com"
+  prod:
+    mode: production
+    workspace:
+      host: "https://dbc-c46104c4-4222.cloud.databricks.com"

@@ -10,7 +10,7 @@
 
 import sys
 
-REPO_PATH = "/Workspace/Shared/SWC2034-DQ/repo"
+REPO_PATH = "/Shared/SWC2034-DQ-git"
 WORKSPACE_BASE = "/Workspace/Shared/SWC2034-DQ"
 DATA_BASE = f"{WORKSPACE_BASE}/data"
 

@@ -142,10 +142,11 @@ Current result on the seeded synthetic data:
 
 ## 7. Databricks workspace
 
-The Gold tables, dashboard, repository source files, and pipeline notebooks are deployed to a Databricks workspace via REST (Unity Catalog volume; public DBFS root is disabled in that workspace).
+The workspace uses a **Databricks Git Folder** that mirrors this GitHub repo, plus a **Databricks Asset Bundle** (`databricks.yml`) that deploys the Job and Dashboard. Gold Delta files and synthetic inputs are uploaded to a Unity Catalog volume (public DBFS root is disabled).
 
 ```powershell
-python -m scripts.deploy_databricks
+python -m scripts.deploy_databricks          # Git folder + data + UC tables
+databricks bundle deploy                     # Job + Dashboard from databricks.yml
 ```
 
 The workspace notebooks under `/Shared/SWC2034-DQ/notebooks` (`00_setup` → `04_assistant`) import the **same Python modules** used locally. They are entry points only — no business logic is duplicated, and GitHub remains the source of truth.

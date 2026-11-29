@@ -67,6 +67,19 @@ class DatabricksClient:
             self.mkdirs(parent)
         self.import_source(path, content, language=language)
 
+    def ensure_git_folder(self, repo_url: str, path: str) -> None:
+        """Create the workspace Git folder that mirrors the GitHub repository."""
+        listing = self.request("GET", "/api/2.0/repos")
+        if any(item.get("path") == path for item in listing.get("repos", [])):
+            return
+        response = self.raw(
+            "POST",
+            "/api/2.0/repos",
+            json={"url": repo_url, "path": path, "provider": "gitHub"},
+        )
+        if response.status_code not in (200, 201, 409) and "ALREADY_EXISTS" not in response.text:
+            raise RuntimeError(f"create git folder -> {response.status_code}: {response.text[:400]}")
+
     def ensure_schema(self, catalog: str, schema: str) -> None:
         response = self.raw(
             "POST",
@@ -170,20 +183,11 @@ def main() -> None:
         language="SQL",
     )
 
-    print("[3/6] Repository source files")
-    text_suffixes = {".py", ".yaml", ".yml", ".md", ".sql", ".txt"}
-    repo_files = 0
-    for file in ROOT.rglob("*"):
-        if not file.is_file() or file.suffix.lower() not in text_suffixes:
-            continue
-        relative = file.relative_to(ROOT).as_posix()
-        if relative.startswith((".git/", "data/", "docs/export/")):
-            continue
-        client.import_text(f"{workspace_path}/repo/{relative}", file.read_text(encoding="utf-8"))
-        repo_files += 1
-    print(f"    uploaded {repo_files} source files")
+    print("[3/6] Git folder mirrored from GitHub")
+    client.ensure_git_folder(config["repo_url"], config["git_folder_path"])
+    print(f"    {config['git_folder_path']}")
 
-    print("[4/6] Synthetic inputs and pipeline notebooks")
+    print("[4/6] Synthetic inputs")
     synthetic = ROOT / "data" / "synthetic"
     if synthetic.exists():
         for file in synthetic.glob("*"):
@@ -192,9 +196,7 @@ def main() -> None:
                     f"{workspace_path}/data/synthetic/{file.name}",
                     file.read_text(encoding="utf-8"),
                 )
-    for file in sorted((ROOT / "notebooks").glob("*.py")):
-        client.import_text(f"{workspace_path}/notebooks/{file.stem}", file.read_text(encoding="utf-8"))
-    print("    uploaded synthetic CSVs, manifest.json and notebooks")
+    print("    uploaded synthetic CSVs and manifest.json")
 
     print(f"[5/6] Unity Catalog {qualified}.{volume}")
     client.ensure_schema(catalog, schema)
@@ -232,12 +234,8 @@ def main() -> None:
     for row in result_rows(result):
         print("   ", row)
 
-    print("    Creating/updating the AI/BI dashboard object")
-    from scripts.create_dashboard import main as create_dashboard
-    from scripts.create_job import main as create_job
-
-    create_dashboard()
-    create_job()
+    print("    Job and Dashboard are managed by databricks.yml — run:")
+    print("    databricks bundle deploy")
     print("DEPLOYMENT_OK")
 
 
