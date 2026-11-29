@@ -8,6 +8,9 @@ import urllib.request
 from pathlib import Path
 
 import yaml
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 
 class LLMProvider:

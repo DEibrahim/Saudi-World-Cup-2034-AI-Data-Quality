@@ -105,7 +105,7 @@ python -m ai_assistant.assistant --ask "Why does attendance exceed capacity?"
 python -m scripts.smoke_llm
 ```
 
-The live test `tests/unit/test_llm_live.py` is skipped unless `LLM_API_KEY` is set, so CI stays deterministic.
+The live test `tests/unit/test_llm_live.py` is skipped unless `LLM_API_KEY` is set, so CI stays deterministic. The key is read from a git-ignored `.env`. If the provider returns `insufficient_quota` (HTTP 429), the assistant safely falls back to evidence-only mode instead of inventing an answer.
 
 ---
 
