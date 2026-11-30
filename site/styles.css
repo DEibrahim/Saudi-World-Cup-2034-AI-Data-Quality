@@ -339,6 +339,107 @@ code {
 }
 
 /* ============================================================
+   RECRUITER-FOCUSED ENHANCEMENTS
+   ============================================================ */
+
+/* Role-fit band in hero */
+.role-fit {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 7px 14px;
+  margin-bottom: 20px;
+  background: rgba(153,221,180,.08);
+  border: 1px solid rgba(153,221,180,.35);
+  border-radius: 30px;
+  font-size: 12px;
+}
+.role-fit-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-dot 2s infinite;
+}
+.role-fit-label { color: var(--accent); font-weight: 800; letter-spacing: .12em; }
+.role-fit-text { color: var(--muted); }
+
+/* Problem -> Built -> Result flow inside each card */
+.case-flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.case-step {
+  border-top: 2px solid var(--line);
+  padding-top: 12px;
+}
+.case-step:first-child { border-top-color: var(--red); }
+.case-step:nth-child(2) { border-top-color: var(--warm); }
+.case-step:last-child { border-top-color: var(--accent); }
+.case-step span {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.case-step p { margin: 0; color: var(--muted); font-size: 13px; }
+
+/* CI verification badge */
+.ci-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  background: rgba(153,221,180,.06);
+  border: 1px solid rgba(153,221,180,.25);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ci-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.ci-badge strong { color: var(--accent); letter-spacing: .1em; font-size: 11px; }
+
+/* What I'm looking for */
+.looking { background: var(--bg-alt); border-top: 1px solid var(--line); }
+.looking-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.looking-item {
+  display: flex;
+  gap: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+}
+.looking-icon {
+  font-size: 22px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.looking-item h3 { margin: 0 0 6px; font-size: 17px; }
+.looking-item p { margin: 0; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 720px) {
+  .case-flow, .looking-grid { grid-template-columns: 1fr; }
+  .role-fit-text { width: 100%; }
+}
+
+/* Print stylesheet — clean PDF if a recruiter prints the page */
+@media print {
+  body { background: #fff; color: #111; }
+  .topnav, .hero-actions, .footer-contact .btn, .pipeline-live .pipe-track, .packet, .status-dot { display: none !important; }
+  .hero, .section, .section-alt, .looking, .footer { background: #fff !important; border-color: #ddd !important; padding: 24px 0 !important; }
+  .hero h1, .hero h2, .section-head h2, .footer h2 { color: #111 !important; }
+  .hero h1 span, .eyebrow, .accent, .ci-badge strong { color: #0e7c86 !important; }
+  .hero-desc, .section-intro, .stage p, .project-desc, .case-step p, .looking-item p, .principle p, .skill-group p, .metrics span, .contact-list, .footer p { color: #444 !important; }
+  .hero-card, .project-card, .stage, .skill-group, .looking-item, .metrics div, .ci-badge, .pipeline-status { background: #f7f7f7 !important; border-color: #ddd !important; box-shadow: none !important; }
+  .tag, .tech span { background: #eee !important; border-color: #ddd !important; color: #222 !important; }
+  a { color: #0e7c86 !important; text-decoration: none; }
+}
+
+/* ============================================================
    STICKY NAV — visible to recruiters at any scroll position
    ============================================================ */
 .topnav {
