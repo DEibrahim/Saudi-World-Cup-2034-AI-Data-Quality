@@ -161,7 +161,7 @@ databricks bundle deploy                     # Job + Dashboard from databricks.y
 
 The workspace notebooks under `/Shared/SWC2034-DQ/notebooks` (`00_setup` → `04_assistant`) import the **same Python modules** used locally. They are entry points only — no business logic is duplicated, and GitHub remains the source of truth.
 
-An AI/BI **Dashboard object** named `SWC2034 Data Quality Dashboard` is also created and published under `/Shared/SWC2034-DQ`, so it appears in the workspace **Dashboards** tab (6 widgets, running on the SQL warehouse). Its source is `dashboards/swc2034_dq.lvdash.json`.
+An AI/BI **Dashboard object** named `SWC2034 Data Quality Dashboard` is also created and published, so it appears in the workspace **Dashboards** tab. Its source is `dashboards/swc2034_dq.lvdash.json` (13 widgets: KPI counters, conditional-colored health table, severity pie, trend line with critical-cap annotation, dimension bar, failed-rules table, and a real historical data section). Regenerate it with `python -m scripts.build_dashboard_v2`. Its source is `dashboards/swc2034_dq.lvdash.json`.
 
 A serverless **Databricks Job** `SWC2034 DQ Pipeline` chains `01_ingest → 02_silver → 03_validate → 04_assistant` and appears under **Jobs & Pipelines**.
 

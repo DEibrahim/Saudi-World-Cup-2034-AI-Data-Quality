@@ -7,6 +7,7 @@ This folder contains the reporting layer for the AI Data Quality Assistant.
 | File | Purpose |
 |---|---|
 | `dq_queries.sql` | Plain SQL queries over the Gold DQ tables. |
+| `swc2034_dq.lvdash.json` | Versioned AI/BI dashboard source (13 widgets). Regenerate with `python -m scripts.build_dashboard_v2`. |
 | `dq_dashboard_notebook.py` | Databricks notebook with markdown + SQL cells and widget-friendly results. |
 
 ## How to use on Databricks
@@ -25,6 +26,18 @@ It creates:
 - UC volume files: `Volumes/workspace/swc2034_dq/gold/...`
 
 Open the notebook in the workspace, attach the SQL warehouse, and run all cells. Each SQL result can be turned into a visualization with the built-in widgets.
+
+The published AI/BI dashboard itself has a single page with 13 widgets:
+
+1. **4 KPI counters** — datasets scored, critical issues, CRITICAL datasets, open issues.
+2. **Dataset health table** — conditional colors: red for CRITICAL / score &lt; 50, green for HEALTHY / score ≥ 90.
+3. **Severity pie** — Critical red, High amber, Medium green.
+4. **Quality trend line** — with a `49` horizontal annotation showing the critical score cap.
+5. **Dimension bar** — open issues by DQ dimension.
+6. **Failed rules table** — checked vs failed counts.
+7. **Real historical data section** — summary + recent matches from the Kaggle dataset.
+
+Edit `swc2034_dq.lvdash.json` locally as the source of truth, then `databricks bundle deploy` (or patch via the API) to publish.
 
 See `docs/architecture/DATABRICKS_DEPLOYMENT.md` for the full target and security notes.
 

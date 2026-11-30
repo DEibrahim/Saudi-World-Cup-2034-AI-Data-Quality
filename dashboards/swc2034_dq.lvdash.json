@@ -1,77 +1,59 @@
 {
   "datasets": [
     {
-      "name": "overall_status",
-      "displayName": "Overall status",
+      "name": "kpis",
+      "displayName": "Headline KPIs",
       "queryLines": [
-        "SELECT dataset_name, health_status, published_score,\n",
-        "                   open_issue_count, critical_issue_count\n",
-        "            FROM workspace.swc2034_dq.gold_dataset_health\n",
-        "            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dataset_health)\n",
-        "            ORDER BY published_score ASC\n"
+        "SELECT\n              COUNT(*) AS datasets_scored,\n              SUM(critical_issue_count) AS critical_issues,\n              SUM(CASE WHEN health_status = 'CRITICAL' THEN 1 ELSE 0 END) AS critical_datasets,\n              (SELECT COUNT(*) FROM workspace.swc2034_dq.gold_dq_issue\n                WHERE status IN ('Open','In Progress')) AS open_issues\n            FROM workspace.swc2034_dq.gold_dataset_health\n            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dq_metric)\n"
       ]
     },
     {
-      "name": "issues_severity",
+      "name": "health_status",
+      "displayName": "Health status by dataset",
+      "queryLines": [
+        "SELECT dataset_name, health_status, published_score,\n                   critical_issue_count, open_issue_count\n            FROM workspace.swc2034_dq.gold_dataset_health\n            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dq_metric)\n            ORDER BY published_score ASC\n"
+      ]
+    },
+    {
+      "name": "severity_mix",
       "displayName": "Issues by severity",
       "queryLines": [
-        "SELECT severity, COUNT(*) AS total_issues,\n",
-        "                   SUM(CASE WHEN status <> 'Resolved' THEN 1 ELSE 0 END) AS open_issues\n",
-        "            FROM workspace.swc2034_dq.gold_dq_issue\n",
-        "            GROUP BY severity\n",
-        "            ORDER BY total_issues DESC\n"
+        "SELECT severity, COUNT(*) AS issues\n            FROM workspace.swc2034_dq.gold_dq_issue\n            WHERE status IN ('Open','In Progress')\n            GROUP BY severity\n            ORDER BY issues DESC\n"
       ]
     },
     {
-      "name": "issues_by_dataset",
-      "displayName": "Issues by dataset",
+      "name": "dimension_mix",
+      "displayName": "Issues by quality dimension",
       "queryLines": [
-        "SELECT severity, dataset_name, dimension, open_count, total_count\n",
-        "            FROM workspace.swc2034_dq.gold_dq_issue_summary\n",
-        "            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dq_issue_summary)\n",
-        "            ORDER BY open_count DESC\n"
+        "SELECT issue_type AS dimension, COUNT(*) AS issues\n            FROM workspace.swc2034_dq.gold_dq_issue\n            WHERE status IN ('Open','In Progress')\n            GROUP BY issue_type\n            ORDER BY issues DESC\n"
       ]
     },
     {
       "name": "quality_trend",
       "displayName": "Quality trend",
       "queryLines": [
-        "SELECT computed_at, dataset_name, published_score\n",
-        "            FROM workspace.swc2034_dq.gold_dq_trend\n",
-        "            ORDER BY computed_at, dataset_name\n"
-      ]
-    },
-    {
-      "name": "violations",
-      "displayName": "Violations and rates",
-      "queryLines": [
-        "SELECT dataset_name, duplicate_count, integrity_violations,\n",
-        "                   completeness_rate, uniqueness_rate, validity_rate,\n",
-        "                   consistency_rate, timeliness_rate\n",
-        "            FROM workspace.swc2034_dq.gold_dq_metric\n",
-        "            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dq_metric)\n",
-        "            ORDER BY published_score ASC\n"
+        "SELECT computed_at, dataset_name, published_score\n            FROM workspace.swc2034_dq.gold_dq_trend\n            ORDER BY computed_at, dataset_name\n"
       ]
     },
     {
       "name": "failed_rules",
       "displayName": "Failed rules",
       "queryLines": [
-        "SELECT rule_id, dimension, dataset, severity, checked_count, failed_count\n",
-        "            FROM workspace.swc2034_dq.gold_dq_finding\n",
-        "            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dq_finding)\n",
-        "              AND status = 'FAIL'\n",
-        "            ORDER BY failed_count DESC\n"
+        "SELECT rule_id, dimension, dataset, severity, checked_count, failed_count\n            FROM workspace.swc2034_dq.gold_dq_finding\n            WHERE run_id = (SELECT MAX(run_id) FROM workspace.swc2034_dq.gold_dq_metric) AND status = 'FAIL'\n            ORDER BY failed_count DESC\n"
+      ]
+    },
+    {
+      "name": "history_summary",
+      "displayName": "Historical data summary",
+      "queryLines": [
+        "SELECT COUNT(*) AS matches, MIN(match_year) AS first_year,\n                   MAX(match_year) AS last_year, COUNT(DISTINCT home_team_name) AS teams\n            FROM workspace.swc2034_dq.gold_match_history_analytics\n"
       ]
     },
     {
       "name": "history_matches",
-      "displayName": "Historical matches (real public data)",
+      "displayName": "Historical matches",
       "queryLines": [
-        "SELECT match_id, match_year, stage, home_team_name, away_team_name, home_goals, away_goals, result\n",
-        "            FROM workspace.swc2034_dq.gold_match_history_analytics\n",
-        "            ORDER BY match_year DESC, match_id DESC\n",
-        "            LIMIT 50\n"
+        "SELECT match_id, match_year, stage, home_team_name, away_team_name,\n                   home_goals, away_goals, result\n            FROM workspace.swc2034_dq.gold_match_history_analytics\n            ORDER BY match_year DESC, match_id DESC\n            LIMIT 50\n"
       ]
     }
   ],
@@ -79,15 +61,197 @@
     {
       "name": "main",
       "displayName": "Data Quality Overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
       "layout": [
         {
           "widget": {
-            "name": "overall_status",
+            "name": "header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Saudi World Cup 2034 - Data Quality Control Tower\n",
+                "\n",
+                "Independent educational simulation. 2034 operational data is SYNTHETIC; the historical match domain is PUBLIC_HISTORICAL (Kaggle, CC BY-SA 4.0)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_datasets",
             "queries": [
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "overall_status",
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "datasets_scored",
+                      "expression": "`datasets_scored`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "datasets_scored",
+                  "displayName": "Datasets scored"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Datasets scored"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_critical",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "critical_issues",
+                      "expression": "`critical_issues`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "critical_issues",
+                  "displayName": "Critical issues"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Critical issues",
+                "showDescription": true,
+                "description": "Open or In Progress, severity Critical"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_critical_ds",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "critical_datasets",
+                      "expression": "`critical_datasets`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "critical_datasets",
+                  "displayName": "CRITICAL datasets"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "CRITICAL datasets"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_open",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "open_issues",
+                      "expression": "`open_issues`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "open_issues",
+                  "displayName": "Open issues"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Open issues"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "health_status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "health_status",
                   "fields": [
                     {
                       "name": "dataset_name",
@@ -102,12 +266,12 @@
                       "expression": "`published_score`"
                     },
                     {
-                      "name": "open_issue_count",
-                      "expression": "`open_issue_count`"
-                    },
-                    {
                       "name": "critical_issue_count",
                       "expression": "`critical_issue_count`"
+                    },
+                    {
+                      "name": "open_issue_count",
+                      "expression": "`open_issue_count`"
                     }
                   ],
                   "disaggregated": true
@@ -125,165 +289,152 @@
                   },
                   {
                     "fieldName": "health_status",
-                    "displayName": "Health Status"
+                    "displayName": "Health Status",
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "CRITICAL"
+                            },
+                            "operator": "=="
+                          },
+                          "backgroundColor": "#FF7E5C"
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "HEALTHY"
+                            },
+                            "operator": "=="
+                          },
+                          "backgroundColor": "#99DDB4"
+                        }
+                      ]
+                    }
                   },
                   {
                     "fieldName": "published_score",
-                    "displayName": "Published Score"
-                  },
-                  {
-                    "fieldName": "open_issue_count",
-                    "displayName": "Open Issue Count"
+                    "displayName": "Published Score",
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "50"
+                            },
+                            "operator": "<"
+                          },
+                          "backgroundColor": "#FF7E5C"
+                        },
+                        {
+                          "condition": {
+                            "operand": {
+                              "type": "data-value",
+                              "value": "90"
+                            },
+                            "operator": ">="
+                          },
+                          "backgroundColor": "#99DDB4"
+                        }
+                      ]
+                    }
                   },
                   {
                     "fieldName": "critical_issue_count",
                     "displayName": "Critical Issue Count"
+                  },
+                  {
+                    "fieldName": "open_issue_count",
+                    "displayName": "Open Issue Count"
                   }
                 ]
               },
               "frame": {
                 "showTitle": true,
-                "title": "Overall data quality status (latest run)"
+                "title": "Dataset health (latest run)"
               }
             }
           },
           "position": {
             "x": 0,
-            "y": 0,
-            "width": 12,
-            "height": 5
+            "y": 3,
+            "width": 7,
+            "height": 6
           }
         },
         {
           "widget": {
-            "name": "issues_severity",
+            "name": "severity_mix",
             "queries": [
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "issues_severity",
+                  "datasetName": "severity_mix",
                   "fields": [
                     {
                       "name": "severity",
                       "expression": "`severity`"
                     },
                     {
-                      "name": "total_issues",
-                      "expression": "`total_issues`"
-                    },
-                    {
-                      "name": "open_issues",
-                      "expression": "`open_issues`"
+                      "name": "issues",
+                      "expression": "`issues`"
                     }
                   ],
-                  "disaggregated": true
+                  "disaggregated": false
                 }
               }
             ],
             "spec": {
-              "version": 2,
-              "widgetType": "table",
+              "version": 3,
+              "widgetType": "pie",
               "encodings": {
-                "columns": [
-                  {
-                    "fieldName": "severity",
-                    "displayName": "Severity"
-                  },
-                  {
-                    "fieldName": "total_issues",
-                    "displayName": "Total Issues"
-                  },
-                  {
-                    "fieldName": "open_issues",
-                    "displayName": "Open Issues"
+                "angle": {
+                  "fieldName": "issues",
+                  "scale": {
+                    "type": "quantitative"
                   }
-                ]
-              },
-              "frame": {
-                "showTitle": true,
-                "title": "Issues by severity"
-              }
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 5,
-            "width": 6,
-            "height": 5
-          }
-        },
-        {
-          "widget": {
-            "name": "issues_by_dataset",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "issues_by_dataset",
-                  "fields": [
-                    {
-                      "name": "severity",
-                      "expression": "`severity`"
-                    },
-                    {
-                      "name": "dataset_name",
-                      "expression": "`dataset_name`"
-                    },
-                    {
-                      "name": "dimension",
-                      "expression": "`dimension`"
-                    },
-                    {
-                      "name": "open_count",
-                      "expression": "`open_count`"
-                    },
-                    {
-                      "name": "total_count",
-                      "expression": "`total_count`"
-                    }
-                  ],
-                  "disaggregated": true
+                },
+                "color": {
+                  "fieldName": "severity",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Critical",
+                        "color": "#FF7E5C"
+                      },
+                      {
+                        "value": "High",
+                        "color": "#FFC998"
+                      },
+                      {
+                        "value": "Medium",
+                        "color": "#99DDB4"
+                      }
+                    ]
+                  }
+                },
+                "label": {
+                  "show": true
                 }
-              }
-            ],
-            "spec": {
-              "version": 2,
-              "widgetType": "table",
-              "encodings": {
-                "columns": [
-                  {
-                    "fieldName": "severity",
-                    "displayName": "Severity"
-                  },
-                  {
-                    "fieldName": "dataset_name",
-                    "displayName": "Dataset Name"
-                  },
-                  {
-                    "fieldName": "dimension",
-                    "displayName": "Dimension"
-                  },
-                  {
-                    "fieldName": "open_count",
-                    "displayName": "Open Count"
-                  },
-                  {
-                    "fieldName": "total_count",
-                    "displayName": "Total Count"
-                  }
-                ]
               },
               "frame": {
                 "showTitle": true,
-                "title": "Issues by dataset and dimension"
+                "title": "Open issues by severity"
               }
             }
           },
           "position": {
-            "x": 6,
-            "y": 5,
-            "width": 6,
-            "height": 5
+            "x": 7,
+            "y": 3,
+            "width": 5,
+            "height": 6
           }
         },
         {
@@ -296,16 +447,16 @@
                   "datasetName": "quality_trend",
                   "fields": [
                     {
+                      "name": "published_score",
+                      "expression": "`published_score`"
+                    },
+                    {
                       "name": "computed_at",
                       "expression": "`computed_at`"
                     },
                     {
                       "name": "dataset_name",
                       "expression": "`dataset_name`"
-                    },
-                    {
-                      "name": "published_score",
-                      "expression": "`published_score`"
                     }
                   ],
                   "disaggregated": false
@@ -327,117 +478,94 @@
                   "scale": {
                     "type": "quantitative"
                   }
+                },
+                "color": {
+                  "fieldName": "dataset_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
                 }
               },
+              "annotations": [
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "49",
+                      "dataType": "INTEGER"
+                    },
+                    "label": {
+                      "value": "Critical cap (49)"
+                    },
+                    "color": {
+                      "value": "#FF7E5C"
+                    }
+                  }
+                }
+              ],
               "frame": {
                 "showTitle": true,
-                "title": "Quality trend (published score)"
+                "title": "Published quality score over validation runs"
               }
             }
           },
           "position": {
             "x": 0,
-            "y": 10,
+            "y": 9,
             "width": 12,
             "height": 6
           }
         },
         {
           "widget": {
-            "name": "violations",
+            "name": "dimension_mix",
             "queries": [
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "violations",
+                  "datasetName": "dimension_mix",
                   "fields": [
                     {
-                      "name": "dataset_name",
-                      "expression": "`dataset_name`"
+                      "name": "dimension",
+                      "expression": "`dimension`"
                     },
                     {
-                      "name": "duplicate_count",
-                      "expression": "`duplicate_count`"
-                    },
-                    {
-                      "name": "integrity_violations",
-                      "expression": "`integrity_violations`"
-                    },
-                    {
-                      "name": "completeness_rate",
-                      "expression": "`completeness_rate`"
-                    },
-                    {
-                      "name": "uniqueness_rate",
-                      "expression": "`uniqueness_rate`"
-                    },
-                    {
-                      "name": "validity_rate",
-                      "expression": "`validity_rate`"
-                    },
-                    {
-                      "name": "consistency_rate",
-                      "expression": "`consistency_rate`"
-                    },
-                    {
-                      "name": "timeliness_rate",
-                      "expression": "`timeliness_rate`"
+                      "name": "issues",
+                      "expression": "`issues`"
                     }
                   ],
-                  "disaggregated": true
+                  "disaggregated": false
                 }
               }
             ],
             "spec": {
-              "version": 2,
-              "widgetType": "table",
+              "version": 3,
+              "widgetType": "bar",
               "encodings": {
-                "columns": [
-                  {
-                    "fieldName": "dataset_name",
-                    "displayName": "Dataset Name"
-                  },
-                  {
-                    "fieldName": "duplicate_count",
-                    "displayName": "Duplicate Count"
-                  },
-                  {
-                    "fieldName": "integrity_violations",
-                    "displayName": "Integrity Violations"
-                  },
-                  {
-                    "fieldName": "completeness_rate",
-                    "displayName": "Completeness Rate"
-                  },
-                  {
-                    "fieldName": "uniqueness_rate",
-                    "displayName": "Uniqueness Rate"
-                  },
-                  {
-                    "fieldName": "validity_rate",
-                    "displayName": "Validity Rate"
-                  },
-                  {
-                    "fieldName": "consistency_rate",
-                    "displayName": "Consistency Rate"
-                  },
-                  {
-                    "fieldName": "timeliness_rate",
-                    "displayName": "Timeliness Rate"
+                "x": {
+                  "fieldName": "dimension",
+                  "scale": {
+                    "type": "categorical"
                   }
-                ]
+                },
+                "y": {
+                  "fieldName": "issues",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
               },
               "frame": {
                 "showTitle": true,
-                "title": "Duplicates, integrity violations and quality rates"
+                "title": "Open issues by DQ dimension"
               }
             }
           },
           "position": {
             "x": 0,
-            "y": 16,
-            "width": 12,
-            "height": 5
+            "y": 15,
+            "width": 5,
+            "height": 6
           }
         },
         {
@@ -511,15 +639,99 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Most recent rule failures"
+                "title": "Failed rules - evidence counts"
               }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 15,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "history_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Real public historical data\n",
+                "\n",
+                "335 FIFA World Cup matches (1990-2022), Kaggle CC BY-SA 4.0. This is the only real dataset; all 2034 operational data remains synthetic."
+              ]
             }
           },
           "position": {
             "x": 0,
             "y": 21,
             "width": 12,
-            "height": 6
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "history_summary",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "history_summary",
+                  "fields": [
+                    {
+                      "name": "matches",
+                      "expression": "`matches`"
+                    },
+                    {
+                      "name": "first_year",
+                      "expression": "`first_year`"
+                    },
+                    {
+                      "name": "last_year",
+                      "expression": "`last_year`"
+                    },
+                    {
+                      "name": "teams",
+                      "expression": "`teams`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "matches",
+                    "displayName": "Matches"
+                  },
+                  {
+                    "fieldName": "first_year",
+                    "displayName": "First Year"
+                  },
+                  {
+                    "fieldName": "last_year",
+                    "displayName": "Last Year"
+                  },
+                  {
+                    "fieldName": "teams",
+                    "displayName": "Teams"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Historical dataset at a glance"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 3
           }
         },
         {
@@ -531,14 +743,38 @@
                 "query": {
                   "datasetName": "history_matches",
                   "fields": [
-                    { "name": "match_id", "expression": "`match_id`" },
-                    { "name": "match_year", "expression": "`match_year`" },
-                    { "name": "stage", "expression": "`stage`" },
-                    { "name": "home_team_name", "expression": "`home_team_name`" },
-                    { "name": "away_team_name", "expression": "`away_team_name`" },
-                    { "name": "home_goals", "expression": "`home_goals`" },
-                    { "name": "away_goals", "expression": "`away_goals`" },
-                    { "name": "result", "expression": "`result`" }
+                    {
+                      "name": "match_id",
+                      "expression": "`match_id`"
+                    },
+                    {
+                      "name": "match_year",
+                      "expression": "`match_year`"
+                    },
+                    {
+                      "name": "stage",
+                      "expression": "`stage`"
+                    },
+                    {
+                      "name": "home_team_name",
+                      "expression": "`home_team_name`"
+                    },
+                    {
+                      "name": "away_team_name",
+                      "expression": "`away_team_name`"
+                    },
+                    {
+                      "name": "home_goals",
+                      "expression": "`home_goals`"
+                    },
+                    {
+                      "name": "away_goals",
+                      "expression": "`away_goals`"
+                    },
+                    {
+                      "name": "result",
+                      "expression": "`result`"
+                    }
                   ],
                   "disaggregated": true
                 }
@@ -549,32 +785,54 @@
               "widgetType": "table",
               "encodings": {
                 "columns": [
-                  { "fieldName": "match_id", "displayName": "Match Id" },
-                  { "fieldName": "match_year", "displayName": "Year" },
-                  { "fieldName": "stage", "displayName": "Stage" },
-                  { "fieldName": "home_team_name", "displayName": "Home Team" },
-                  { "fieldName": "away_team_name", "displayName": "Away Team" },
-                  { "fieldName": "home_goals", "displayName": "Home Goals" },
-                  { "fieldName": "away_goals", "displayName": "Away Goals" },
-                  { "fieldName": "result", "displayName": "Result" }
+                  {
+                    "fieldName": "match_id",
+                    "displayName": "Match Id"
+                  },
+                  {
+                    "fieldName": "match_year",
+                    "displayName": "Match Year"
+                  },
+                  {
+                    "fieldName": "stage",
+                    "displayName": "Stage"
+                  },
+                  {
+                    "fieldName": "home_team_name",
+                    "displayName": "Home Team Name"
+                  },
+                  {
+                    "fieldName": "away_team_name",
+                    "displayName": "Away Team Name"
+                  },
+                  {
+                    "fieldName": "home_goals",
+                    "displayName": "Home Goals"
+                  },
+                  {
+                    "fieldName": "away_goals",
+                    "displayName": "Away Goals"
+                  },
+                  {
+                    "fieldName": "result",
+                    "displayName": "Result"
+                  }
                 ]
               },
               "frame": {
                 "showTitle": true,
-                "title": "Real historical matches (1990-2022, CC BY-SA 4.0)"
+                "title": "Recent historical matches"
               }
             }
           },
           "position": {
             "x": 0,
-            "y": 27,
+            "y": 26,
             "width": 12,
             "height": 7
           }
         }
-      ],
-      "pageType": "PAGE_TYPE_CANVAS",
-      "layoutVersion": "GRID_V1"
+      ]
     }
   ]
 }
