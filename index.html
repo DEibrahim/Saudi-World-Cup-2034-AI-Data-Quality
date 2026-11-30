@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ibrahim Hassan — Data Engineer Portfolio</title>
+  <meta name="description" content="Entry-level data engineer building batch lakehouse pipelines with PySpark, Delta Lake, Databricks and Airflow." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky nav for recruiters: direct links to CV + projects -->
+  <nav class="topnav" id="topnav">
+    <div class="container topnav-inner">
+      <a class="topnav-brand" href="#top">IH<span> / data engineer</span></a>
+      <div class="topnav-links">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a class="topnav-cta" href="assets/cv.pdf" target="_blank" rel="noopener">CV ↗</a>
+    </div>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="role-fit" role="status">
+          <span class="role-fit-dot"></span>
+          <span class="role-fit-label">OPEN TO WORK</span>
+          <span class="role-fit-text">Junior Data Engineer · Available immediately · Saudi Arabia (remote / onsite)</span>
+        </div>
+        <p class="eyebrow">DATA ENGINEER · BATCH PIPELINES · LAKEHOUSE</p>
+        <h1>Ibrahim <span>Hassan</span></h1>
+        <h2>Data Engineer &nbsp;|&nbsp; PySpark · Delta Lake · Databricks · Airflow</h2>
+        <p class="hero-desc">
+          I turn raw, unreliable data into trusted, analytics-ready datasets.
+          I design batch ETL/ELT pipelines on the Medallion architecture, with
+          deterministic data quality gates and orchestration — and I keep the
+          LLM at the interpretation layer, never in charge of validation.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="assets/cv.pdf" download="Ibrahim_Hassan_CV.pdf">Download CV ↓</a>
+          <a class="btn btn-ghost" href="https://github.com/DEibrahim" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn btn-ghost" href="https://linkedin.com/in/ibrahim-hassan-sa" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+        <ul class="contact-list">
+          <li><span>Email</span><a href="mailto:1ibshasan@gmail.com">1ibshasan@gmail.com</a></li>
+          <li><span>Phone</span><a href="tel:+966538449583">+966 53 844 9583</a></li>
+          <li><span>Location</span><strong>Saudi Arabia</strong></li>
+        </ul>
+      </div>
+      <aside class="hero-card">
+        <div class="hero-card-top">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="hero-card-title">pipeline.yaml</span>
+        </div>
+<pre><code>pipeline:
+  pattern:   medallion
+  engine:    pyspark_3.5
+  storage:   delta_lake
+  quality:   31 deterministic rules
+  score_cap: 49 on critical failure
+  orchestrate:
+    - airflow_dag
+    - databricks_job
+  ai: grounded_llm_read_only
+</code></pre>
+        <div class="hero-card-foot">batch · idempotent · auditable</div>
+      </aside>
+    </div>
+  </header>
+
+  <!-- ============ ETL PIPELINE ============ -->
+  <section class="section" id="pipeline">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">HOW I BUILD</p>
+        <h2>ETL pipelines, end to end</h2>
+        <p class="section-intro">
+          The same shape in both projects: land raw data, standardise it with
+          deterministic rules, publish curated tables, and gate the whole thing
+          with tests and quality checks.
+        </p>
+      </div>
+
+      <!-- LIVE PIPELINE: CSS-only animated data flow -->
+      <div class="pipeline-live">
+        <div class="pipe-track" aria-hidden="true">
+          <span class="packet packet-1"></span>
+          <span class="packet packet-2"></span>
+          <span class="packet packet-3"></span>
+          <span class="packet packet-4"></span>
+        </div>
+
+        <div class="stage" style="--stage-delay: 0s">
+          <div class="stage-head"><span class="stage-num">01</span><span class="stage-state">EXTRACT</span></div>
+          <h3>Extract</h3>
+          <p>APIs, Kaggle and free-text notes land as CSV/JSON with run metadata.</p>
+          <div class="stage-bar"><i></i></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Kaggle API</span><span class="tag">quarantine</span></div>
+        </div>
+
+        <div class="stage bronze" style="--stage-delay: 1.2s">
+          <div class="stage-head"><span class="stage-num">02</span><span class="stage-state">BRONZE</span></div>
+          <h3>Land</h3>
+          <p>Raw, immutable Delta tables. Source, timestamp and record hash preserved.</p>
+          <div class="stage-bar"><i></i></div>
+          <div class="tags"><span class="tag">Delta Lake</span><span class="tag">append-only</span></div>
+        </div>
+
+        <div class="stage silver" style="--stage-delay: 2.4s">
+          <div class="stage-head"><span class="stage-num">03</span><span class="stage-state">SILVER</span></div>
+          <h3>Transform</h3>
+          <p>Typed, standardised, deduplicated. Incremental <code>MERGE INTO</code> on a stable key.</p>
+          <div class="stage-bar"><i></i></div>
+          <div class="tags"><span class="tag">PySpark</span><span class="tag">MERGE</span><span class="tag">quality_flag</span></div>
+        </div>
+
+        <div class="stage gold" style="--stage-delay: 3.6s">
+          <div class="stage-head"><span class="stage-num">04</span><span class="stage-state">GOLD</span></div>
+          <h3>Serve</h3>
+          <p>Analytics tables, DQ metrics, issues and dashboard-ready datasets.</p>
+          <div class="stage-bar"><i></i></div>
+          <div class="tags"><span class="tag">metrics</span><span class="tag">AI/BI</span></div>
+        </div>
+      </div>
+
+      <div class="pipeline-status">
+        <span class="status-dot"></span>
+        <span class="status-label">PIPELINE STATUS</span>
+        <span class="status-value">batch run complete → 5 datasets · 31 rules · verified</span>
+      </div>
+
+      <div class="pipeline-foot">
+        <div><strong>Orchestration</strong><span>Airflow DAG + Databricks Job — same modules, no duplicated logic</span></div>
+        <div><strong>Quality gate</strong><span>31 deterministic rules · evidence stored · critical score capped at 49</span></div>
+        <div><strong>Trust</strong><span>pytest + GitHub Actions on every push · secrets git-ignored</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="section section-alt" id="projects">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">SELECTED WORK</p>
+        <h2>Two pipelines, one pattern</h2>
+        <p class="section-intro">Click through to the repositories. Every number below is from a real run.</p>
+      </div>
+
+      <div class="projects">
+
+        <!-- PROJECT 1 : SWC2034 -->
+        <article class="project-card">
+          <div class="project-card-head">
+            <div>
+              <p class="project-kicker">01 · FLAGSHIP PROJECT · 11/2026</p>
+              <h3>Saudi World Cup 2034<br />AI Data Quality Platform</h3>
+            </div>
+            <span class="project-badge">LEAD BUILD</span>
+          </div>
+
+          <p class="project-desc">
+            An end-to-end batch lakehouse over three simulated operational domains —
+            match, stadium/attendance and transportation — plus 335 real historical
+            World Cup matches from Kaggle. A deterministic DQ engine records findings
+            and evidence; a grounded AI assistant explains issues without ever
+            touching the data.
+          </p>
+
+          <div class="metrics">
+            <div><strong class="count" data-to="31">0</strong><span>DQ rules</span></div>
+            <div><strong class="count" data-to="37">0</strong><span>tests passing</span></div>
+            <div><strong class="count" data-to="13">0</strong><span>dashboard widgets</span></div>
+            <div><strong class="count" data-to="335">0</strong><span>real matches</span></div>
+          </div>
+
+          <div class="case-flow">
+            <div class="case-step"><span>PROBLEM</span><p>Operational data arrives incomplete, duplicated and inconsistent — investigation is manual and slow.</p></div>
+            <div class="case-step"><span>BUILT</span><p>Config-driven DQ engine, verification-gated issue lifecycle, grounded AI assistant, 13-widget dashboard and two schedulers.</p></div>
+            <div class="case-step"><span>RESULT</span><p>31 rules automated, 12 issues tracked with evidence, 37 tests green in CI — bad data cannot reach Gold unnoticed.</p></div>
+          </div>
+
+          <div class="ci-badge">
+            <span class="ci-dot"></span>
+            <strong>VERIFIED BY CI</strong>
+            <span>37 tests · GitHub Actions passing on every push</span>
+          </div>
+
+          <div class="project-detail">
+            <h4>What I built</h4>
+            <ul>
+              <li>Config-driven engine across 6 quality dimensions, with stored evidence per finding.</li>
+              <li>Issue lifecycle <code>Open → In Progress → Resolved</code> gated by a passing verification run.</li>
+              <li>Critical-issue score cap at 49 so an average cannot hide a failure.</li>
+              <li>Grounded assistant: 8 allowlisted functions, no AI-generated SQL, response validation.</li>
+              <li>13-widget AI/BI dashboard + 4-task Databricks Job + Airflow DAG.</li>
+            </ul>
+          </div>
+
+          <div class="tech">
+            <span>PySpark</span><span>Delta Lake</span><span>Databricks</span><span>Airflow</span>
+            <span>Gemini LLM</span><span>pytest</span><span>GitHub Actions</span>
+          </div>
+
+          <div class="project-links">
+            <a href="https://github.com/DEibrahim/Saudi-World-Cup-2034-AI-Data-Quality" target="_blank" rel="noopener">Repository ↗</a>
+            <a href="assets/cv.pdf" target="_blank" rel="noopener">Case study in CV ↗</a>
+            <a href="https://github.com/DEibrahim/Saudi-World-Cup-2034-AI-Data-Quality/tree/main/docs/export/screenshots" target="_blank" rel="noopener">Dashboard export ↗</a>
+            <a href="assets/cv.pdf#page=1" target="_blank" rel="noopener">Live dashboard snapshot ↗</a>
+          </div>
+        </article>
+
+        <!-- PROJECT 2 : PERSONAL LAKEHOUSE -->
+        <article class="project-card">
+          <div class="project-card-head">
+            <div>
+              <p class="project-kicker">02 · PERSONAL DATA · 10–11/2026</p>
+              <h3>Personal Data Lakehouse</h3>
+            </div>
+            <span class="project-badge project-badge-alt">LAB</span>
+          </div>
+
+          <p class="project-desc">
+            Two personal data sources — gym workouts and study logs — turned from
+            unstructured free-text notes into structured, analytics-ready Gold
+            tables. Built on Databricks with incremental Silver loads and SQL
+            checks that stop bad data before publication.
+          </p>
+
+          <div class="metrics">
+            <div><strong class="count" data-to="2">0</strong><span>domains</span></div>
+            <div><strong class="count" data-to="3">0</strong><span>DQ check types</span></div>
+            <div><strong class="count" data-to="1">0</strong><span>Databricks Job</span></div>
+            <div><strong class="count" data-to="0">0</strong><span>duplicate reruns</span></div>
+          </div>
+
+          <div class="case-flow">
+            <div class="case-step"><span>PROBLEM</span><p>Free-text gym and study notes are unusable for analytics and duplicate on rerun.</p></div>
+            <div class="case-step"><span>BUILT</span><p>Python parsers, incremental <code>MERGE INTO</code> Silver loads and SQL checks that fail the Job early.</p></div>
+            <div class="case-step"><span>RESULT</span><p>Structured Gold metrics for two domains, zero duplicate reruns, bad rows blocked before publication.</p></div>
+          </div>
+
+          <div class="ci-badge">
+            <span class="ci-dot"></span>
+            <strong>VERIFIED BY CI</strong>
+            <span>pytest parser tests green on every push</span>
+          </div>
+
+          <div class="project-detail">
+            <h4>What I built</h4>
+            <ul>
+              <li>Python parsers for free-text notes, covered by pytest in GitHub Actions.</li>
+              <li>Silver loaded with <code>MERGE INTO</code>; corrected entries update in place.</li>
+              <li>SQL checks (out-of-range, unmapped exercises, duplicates) fail the Job on bad data.</li>
+              <li>Two independent Job tasks — gym and study — publishing curated Gold metrics.</li>
+            </ul>
+          </div>
+
+          <div class="tech">
+            <span>Databricks</span><span>Spark SQL</span><span>Delta Lake</span><span>Python</span><span>pytest</span>
+          </div>
+
+          <div class="project-links">
+            <a href="https://github.com/DEibrahim/personal-data-lakehouse" target="_blank" rel="noopener">Repository ↗</a>
+            <a href="https://github.com/DEibrahim/personal-data-lakehouse#readme" target="_blank" rel="noopener">Architecture &amp; dashboards ↗</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="section" id="results">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">RELIABILITY BY DESIGN</p>
+        <h2>What I optimise for</h2>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <span class="principle-num">01</span>
+          <h3>Deterministic first</h3>
+          <p>Rules are versioned config plus code. Same input, same config, same finding — every time.</p>
+        </div>
+        <div class="principle">
+          <span class="principle-num">02</span>
+          <h3>Evidence over claims</h3>
+          <p>Every issue carries checked/failed counts and a stored sample. The AI cites evidence IDs or it does not speak.</p>
+        </div>
+        <div class="principle">
+          <span class="principle-num">03</span>
+          <h3>Humans stay in control</h3>
+          <p>The assistant cannot write data, run SQL, or resolve an issue. Corrections and sign-off stay with the engineer.</p>
+        </div>
+        <div class="principle">
+          <span class="principle-num">04</span>
+          <h3>Re-runnable by default</h3>
+          <p>MERGE-based Silver loads, git-ignored secrets, and CI on every push make the pipeline reproducible.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section class="section section-alt" id="skills">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">TOOLBOX</p>
+        <h2>Technical skills</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-group">
+          <h3>Languages</h3>
+          <p>Python · SQL</p>
+        </div>
+        <div class="skill-group">
+          <h3>Data Engineering</h3>
+          <p>ETL/ELT · batch processing · PySpark 3.5 · Spark SQL · Delta Lake · Medallion · MERGE INTO · data modelling · DQ validation</p>
+        </div>
+        <div class="skill-group">
+          <h3>Platforms</h3>
+          <p>Databricks (Jobs, Unity Catalog, AI/BI Dashboards, Asset Bundles) · Apache Airflow · GitHub Actions · pytest · Git · Kaggle</p>
+        </div>
+        <div class="skill-group">
+          <h3>Analysis &amp; Design</h3>
+          <p>Requirements elicitation · BRS &amp; SRS · UML · BPMN · ERD · data dictionaries</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT I'M LOOKING FOR ============ -->
+  <section class="section looking" id="looking">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">NEXT STEP</p>
+        <h2>What I'm looking for</h2>
+        <p class="section-intro">Clear, honest and easy to answer — so a recruiter can decide in one glance.</p>
+      </div>
+      <div class="looking-grid">
+        <div class="looking-item">
+          <span class="looking-icon">◎</span>
+          <div><h3>Role</h3><p>Junior / graduate Data Engineer role focused on batch pipelines, lakehouse design and data quality.</p></div>
+        </div>
+        <div class="looking-item">
+          <span class="looking-icon">⌁</span>
+          <div><h3>What I bring</h3><p>Production-style pipelines, deterministic quality gates, CI-tested Python and clear documentation.</p></div>
+        </div>
+        <div class="looking-item">
+          <span class="looking-icon">↗</span>
+          <div><h3>Where</h3><p>Saudi Arabia — remote or onsite. Available immediately.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <footer class="footer" id="contact">
+    <div class="container footer-grid">
+      <div>
+        <p class="eyebrow">OPEN TO JUNIOR DATA ENGINEERING ROLES</p>
+        <h2>Let's build something reliable.</h2>
+        <p>BSc Software Engineering, Umm Al-Qura University · Second Class Honours.</p>
+      </div>
+      <div class="footer-contact">
+        <a href="mailto:1ibshasan@gmail.com">1ibshasan@gmail.com</a>
+        <a href="tel:+966538449583">+966 53 844 9583</a>
+        <a href="https://linkedin.com/in/ibrahim-hassan-sa" target="_blank" rel="noopener">linkedin.com/in/ibrahim-hassan-sa</a>
+        <a href="https://github.com/DEibrahim" target="_blank" rel="noopener">github.com/DEibrahim</a>
+        <a class="btn btn-primary" href="assets/cv.pdf" target="_blank" rel="noopener">Download CV ↗</a>
+      </div>
+    </div>
+    <div class="container footer-note">
+      <span>Independent educational simulations. Not affiliated with FIFA or any official body.</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
