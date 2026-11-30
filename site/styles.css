@@ -337,3 +337,180 @@ code {
   .project-card { padding: 22px; }
   .stage-arrow { display: none; }
 }
+
+/* ============================================================
+   LIVE PIPELINE — CSS-only motion. No JavaScript.
+   ============================================================ */
+
+/* --- Live pipeline track: a horizontal rail behind the stages --- */
+.pipeline-live {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 58px 0 14px;
+}
+
+.pipe-track {
+  position: absolute;
+  top: 32px;
+  left: 8%;
+  right: 8%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bronze), var(--warm), var(--accent));
+  border-radius: 3px;
+  opacity: .35;
+}
+.pipe-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: rail-sweep 5s linear infinite;
+}
+
+/* Moving data packets */
+.packet {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px 3px rgba(153,221,180,.65);
+  animation: packet-run 8s linear infinite;
+}
+.packet-2 { animation-delay: 2s; background: var(--warm); box-shadow: 0 0 12px 3px rgba(255,201,152,.6); }
+.packet-3 { animation-delay: 4s; }
+.packet-4 { animation-delay: 6s; background: var(--warm); box-shadow: 0 0 12px 3px rgba(255,201,152,.6); }
+
+@keyframes rail-sweep {
+  from { background-position: -40% 0; }
+  to   { background-position: 140% 0; }
+}
+@keyframes packet-run {
+  0%   { left: 0;   opacity: 0; transform: scale(.7); }
+  6%   { opacity: 1; transform: scale(1); }
+  94%  { opacity: 1; transform: scale(1); }
+  100% { left: calc(100% - 11px); opacity: 0; transform: scale(.7); }
+}
+
+/* Stage cards: pulse in sequence, gentle float on hover */
+.pipeline-live .stage {
+  animation: stage-in .7s ease backwards;
+  animation-delay: var(--stage-delay, 0s);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.pipeline-live .stage:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 18px 40px rgba(0,0,0,.38);
+  border-color: var(--accent);
+}
+.pipeline-live .stage-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.stage-state {
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 2px 8px;
+}
+.stage-bar { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+.stage-bar i { display: block; height: 100%; width: 0; background: var(--accent); animation: bar-fill 2.4s ease-in-out infinite; }
+.stage.bronze .stage-bar i { background: var(--bronze); animation-delay: .3s; }
+.stage.silver .stage-bar i { background: var(--warm); animation-delay: .6s; }
+.stage.gold   .stage-bar i { background: var(--accent); animation-delay: .9s; }
+.tags { display: flex; flex-wrap: wrap; }
+
+@keyframes bar-fill {
+  0%   { width: 0; opacity: .4; }
+  60%  { width: 100%; opacity: 1; }
+  100% { width: 100%; opacity: 0; }
+}
+@keyframes stage-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Pipeline status ticker */
+.pipeline-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 12px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.status-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(153,221,180,.6);
+  animation: pulse-dot 2s infinite;
+}
+.status-label { font-size: 11px; letter-spacing: .14em; color: var(--warm); }
+.status-value { color: var(--muted); font-family: Consolas, monospace; }
+@keyframes pulse-dot {
+  0%   { box-shadow: 0 0 0 0 rgba(153,221,180,.55); }
+  70%  { box-shadow: 0 0 0 9px rgba(153,221,180,0); }
+  100% { box-shadow: 0 0 0 0 rgba(153,221,180,0); }
+}
+
+/* Hero: terminal lines light up in sequence */
+.hero-card code { line-height: 1.9; }
+.hero-card pre code { animation: terminal-glow 9s ease-in-out infinite; }
+@keyframes terminal-glow {
+  0%, 70%, 100% { color: var(--ink); }
+  78%  { color: var(--accent); text-shadow: 0 0 10px rgba(153,221,180,.45); }
+  86%  { color: var(--ink); }
+}
+
+/* Project cards: lift + glow + metric pop */
+.project-card { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.project-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent);
+  box-shadow: 0 26px 60px rgba(0,0,0,.42), 0 0 0 1px rgba(153,221,180,.18);
+}
+.metrics div { transition: transform .25s ease, background .25s ease; }
+.metrics div:hover { transform: scale(1.06); background: var(--panel-2); }
+.metrics strong { animation: metric-glow 6s ease-in-out infinite; }
+@keyframes metric-glow {
+  0%, 88%, 100% { text-shadow: none; }
+  93% { text-shadow: 0 0 14px rgba(153,221,180,.55); }
+}
+
+/* Section reveal on scroll — CSS view-timeline where supported */
+.section-head, .principle, .skill-group, .project-card {
+  animation: reveal .8s ease both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 22%;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Respect reduced motion — accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* Mobile: keep the rail readable */
+@media (max-width: 720px) {
+  .pipeline-live { grid-template-columns: 1fr; padding-top: 40px; }
+  .pipe-track { top: 16px; left: 24px; right: 24px; }
+  .pipeline-live .stage { animation: none; }
+}
