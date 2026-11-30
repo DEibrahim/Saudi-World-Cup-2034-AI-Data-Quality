@@ -198,6 +198,15 @@ Secrets come only from environment variables (`LLM_API_KEY`) or the git-ignored 
 
 ---
 
+## 9b. Screenshots
+
+| Asset | What it shows |
+|---|---|
+| `docs/export/screenshots/databricks_dashboard.pdf` | Published 13-widget AI/BI dashboard export. |
+| `docs/export/screenshots/airflow_dag.svg` | The `swc2034_pipeline` DAG graph: `ingest → silver → validate → assistant`. |
+
+The Airflow UI can also be launched locally with `bash scripts/start_airflow_wsl.sh` (see `docs/architecture/ORCHESTRATION.md`).
+
 ## 10. Deferred by design
 
 Power BI `.pbix`, Kafka, ML/anomaly detection, Airflow, Docker, CI/CD, RAG over large documentation sets, and multi-user production auth. These require a defined requirement before introduction.

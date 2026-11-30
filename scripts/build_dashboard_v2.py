@@ -144,8 +144,15 @@ def build() -> dict:
             "Historical data summary",
             f"""
             SELECT COUNT(*) AS matches, MIN(match_year) AS first_year,
-                   MAX(match_year) AS last_year, COUNT(DISTINCT home_team_name) AS teams
-            FROM {T}.gold_match_history_analytics
+                   MAX(match_year) AS last_year,
+                   COUNT(DISTINCT team_name) AS teams
+            FROM (
+              SELECT match_year, home_team_name AS team_name
+              FROM {T}.gold_match_history_analytics
+              UNION
+              SELECT match_year, away_team_name AS team_name
+              FROM {T}.gold_match_history_analytics
+            )
             """,
         ),
         dataset(

@@ -46,7 +46,7 @@
       "name": "history_summary",
       "displayName": "Historical data summary",
       "queryLines": [
-        "SELECT COUNT(*) AS matches, MIN(match_year) AS first_year,\n                   MAX(match_year) AS last_year, COUNT(DISTINCT home_team_name) AS teams\n            FROM workspace.swc2034_dq.gold_match_history_analytics\n"
+        "SELECT COUNT(*) AS matches, MIN(match_year) AS first_year,\n                   MAX(match_year) AS last_year,\n                   COUNT(DISTINCT team_name) AS teams\n            FROM (\n              SELECT match_year, home_team_name AS team_name\n              FROM workspace.swc2034_dq.gold_match_history_analytics\n              UNION\n              SELECT match_year, away_team_name AS team_name\n              FROM workspace.swc2034_dq.gold_match_history_analytics\n            )\n"
       ]
     },
     {
