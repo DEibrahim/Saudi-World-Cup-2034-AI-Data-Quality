@@ -339,8 +339,75 @@ code {
 }
 
 /* ============================================================
-   LIVE PIPELINE — CSS-only motion. No JavaScript.
+   STICKY NAV — visible to recruiters at any scroll position
    ============================================================ */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(13, 14, 23, .88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow .25s ease, background .25s ease;
+}
+.topnav.scrolled {
+  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+  background: rgba(13, 14, 23, .96);
+}
+.topnav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 60px;
+}
+.topnav-brand {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: -.02em;
+}
+.topnav-brand span { color: var(--muted); font-weight: 400; font-size: 12px; }
+.topnav-links { display: flex; gap: 22px; }
+.topnav-links a {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+.topnav-links a:hover { color: var(--accent); border-bottom-color: var(--accent); text-decoration: none; }
+.topnav-cta {
+  padding: 7px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.topnav-cta:hover { background: var(--accent); color: #0d2b1c; text-decoration: none; }
+
+@media (max-width: 720px) {
+  .topnav-links { display: none; }
+}
+
+/* ============================================================
+   LIVE PIPELINE — CSS motion + JS-enhanced reveal
+   ============================================================ */
+
+/* JS reveal (used when IntersectionObserver is available) */
+.js-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.js-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Ensure count-up numbers don't jump width while animating */
+.count { display: inline-block; min-width: 1.2em; }
 
 /* --- Live pipeline track: a horizontal rail behind the stages --- */
 .pipeline-live {
@@ -487,12 +554,9 @@ code {
   93% { text-shadow: 0 0 14px rgba(153,221,180,.55); }
 }
 
-/* Section reveal on scroll — CSS view-timeline where supported */
-.section-head, .principle, .skill-group, .project-card {
-  animation: reveal .8s ease both;
-  animation-timeline: view();
-  animation-range: entry 0% cover 22%;
-}
+/* Section reveal is handled by script.js (IntersectionObserver) for
+   consistent behaviour across browsers. CSS fallback for no-JS users
+   simply shows the content — no animation, no hidden elements. */
 @keyframes reveal {
   from { opacity: 0; transform: translateY(26px); }
   to   { opacity: 1; transform: translateY(0); }

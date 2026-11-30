@@ -5,9 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ibrahim Hassan — Data Engineer Portfolio</title>
   <meta name="description" content="Entry-level data engineer building batch lakehouse pipelines with PySpark, Delta Lake, Databricks and Airflow." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+
+  <!-- Sticky nav for recruiters: direct links to CV + projects -->
+  <nav class="topnav" id="topnav">
+    <div class="container topnav-inner">
+      <a class="topnav-brand" href="#top">IH<span> / data engineer</span></a>
+      <div class="topnav-links">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <a class="topnav-cta" href="assets/cv.pdf" target="_blank" rel="noopener">CV ↗</a>
+    </div>
+  </nav>
 
   <!-- ============ HERO ============ -->
   <header class="hero" id="top">
@@ -153,10 +168,10 @@
           </p>
 
           <div class="metrics">
-            <div><strong>31</strong><span>DQ rules</span></div>
-            <div><strong>37</strong><span>tests passing</span></div>
-            <div><strong>13</strong><span>dashboard widgets</span></div>
-            <div><strong>335</strong><span>real matches</span></div>
+            <div><strong class="count" data-to="31">0</strong><span>DQ rules</span></div>
+            <div><strong class="count" data-to="37">0</strong><span>tests passing</span></div>
+            <div><strong class="count" data-to="13">0</strong><span>dashboard widgets</span></div>
+            <div><strong class="count" data-to="335">0</strong><span>real matches</span></div>
           </div>
 
           <div class="project-detail">
@@ -200,10 +215,10 @@
           </p>
 
           <div class="metrics">
-            <div><strong>2</strong><span>domains</span></div>
-            <div><strong>3</strong><span>DQ check types</span></div>
-            <div><strong>1</strong><span>Databricks Job</span></div>
-            <div><strong>0</strong><span>duplicate reruns</span></div>
+            <div><strong class="count" data-to="2">0</strong><span>domains</span></div>
+            <div><strong class="count" data-to="3">0</strong><span>DQ check types</span></div>
+            <div><strong class="count" data-to="1">0</strong><span>Databricks Job</span></div>
+            <div><strong class="count" data-to="0">0</strong><span>duplicate reruns</span></div>
           </div>
 
           <div class="project-detail">
@@ -312,5 +327,6 @@
     </div>
   </footer>
 
+  <script src="script.js"></script>
 </body>
 </html>
