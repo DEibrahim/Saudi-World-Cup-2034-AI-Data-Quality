@@ -207,6 +207,12 @@ Secrets come only from environment variables (`LLM_API_KEY`) or the git-ignored 
 
 The Airflow UI can also be launched locally with `bash scripts/start_airflow_wsl.sh` (see `docs/architecture/ORCHESTRATION.md`).
 
+## 9c. Portfolio site
+
+`site/` contains a static HTML + CSS portfolio (no JS, no build) featuring both
+projects — SWC2034 and Personal Data Lakehouse — plus CV and contact details.
+See `site/README.md` for GitHub Pages setup.
+
 ## 10. Deferred by design
 
 Power BI `.pbix`, Kafka, ML/anomaly detection, Airflow, Docker, CI/CD, RAG over large documentation sets, and multi-user production auth. These require a defined requirement before introduction.
