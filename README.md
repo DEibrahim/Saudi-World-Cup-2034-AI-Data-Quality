@@ -209,13 +209,9 @@ The Airflow UI can also be launched locally with `bash scripts/start_airflow_wsl
 
 ## 9c. Portfolio site
 
-`site/` is the source of truth for the portfolio. After editing it, run
-`python -m scripts.sync_site` to mirror it into the repository root, which is
-what GitHub Pages serves. Then commit and push.
-
-`site/` contains a static HTML + CSS portfolio (no JS, no build) featuring both
-projects — SWC2034 and Personal Data Lakehouse — plus CV and contact details.
-See `site/README.md` for GitHub Pages setup.
+The portfolio lives in its own repository and is published at
+**https://deibrahim.github.io/** — see `DEibrahim/DEibrahim.github.io` on GitHub.
+It links to both projects: this repository and `personal-data-lakehouse`.
 
 ## 10. Deferred by design
 
